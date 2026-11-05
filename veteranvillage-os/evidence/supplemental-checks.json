@@ -1,0 +1,19 @@
+[
+  {
+    "check": "JavaScript syntax",
+    "status": "PASS",
+    "modules": 18
+  },
+  {
+    "check": "Schema regeneration byte-for-byte",
+    "status": "PASS"
+  },
+  {
+    "check": "Authoritative baseline hash and size",
+    "status": "PASS"
+  },
+  {
+    "check": "Original and development baseline byte equality",
+    "status": "PASS"
+  }
+]

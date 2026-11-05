@@ -1,0 +1,6 @@
+{
+  "suite": "native-postgresql16-multisession",
+  "status": "BLOCKED",
+  "checks": [],
+  "reason": "BLOCKED: set VV_DEV_DATABASE_URL and VV_ALLOW_DEV_DATABASE=1 for an empty local development database"
+}

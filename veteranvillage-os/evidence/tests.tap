@@ -1,0 +1,197 @@
+TAP version 13
+# Subtest: Auth contract: provider-verified exact subject and MFA accepted (mock provider)
+ok 1 - Auth contract: provider-verified exact subject and MFA accepted (mock provider)
+  ---
+  duration_ms: 4.3641
+  type: 'test'
+  ...
+# Subtest: Auth contract: rejected, expired, wrong subject/issuer and non-MFA sessions denied
+ok 2 - Auth contract: rejected, expired, wrong subject/issuer and non-MFA sessions denied
+  ---
+  duration_ms: 4.2232
+  type: 'test'
+  ...
+# Subtest: Coverage: overnight unpaid and paid breaks affect coverage separately from payroll
+ok 3 - Coverage: overnight unpaid and paid breaks affect coverage separately from payroll
+  ---
+  duration_ms: 7.8366
+  type: 'test'
+  ...
+# Subtest: Coverage: overlapping breaks union, clip to shift and deduplicate same employee
+ok 4 - Coverage: overlapping breaks union, clip to shift and deduplicate same employee
+  ---
+  duration_ms: 2.4061
+  type: 'test'
+  ...
+# Subtest: Coverage: replacement staff cover break; roster without clock-in and other facility do not count
+ok 5 - Coverage: replacement staff cover break; roster without clock-in and other facility do not count
+  ---
+  duration_ms: 1.1024
+  type: 'test'
+  ...
+# Subtest: Coverage: unconfigured intervals UNKNOWN, explicit zero covered, conflicting requirements rejected
+ok 6 - Coverage: unconfigured intervals UNKNOWN, explicit zero covered, conflicting requirements rejected
+  ---
+  duration_ms: 1.3371
+  type: 'test'
+  ...
+# Subtest: Coverage: DST fall-back is elapsed UTC time, not wall clock subtraction
+ok 7 - Coverage: DST fall-back is elapsed UTC time, not wall clock subtraction
+  ---
+  duration_ms: 1.3241
+  type: 'test'
+  ...
+# Subtest: Coverage: open shift and open break clipped to observation end; invalid input rejected
+ok 8 - Coverage: open shift and open break clipped to observation end; invalid input rejected
+  ---
+  duration_ms: 0.4812
+  type: 'test'
+  ...
+# Subtest: Coverage: future open shifts, breaks and requirements do not corrupt a historical window
+ok 9 - Coverage: future open shifts, breaks and requirements do not corrupt a historical window
+  ---
+  duration_ms: 0.2795
+  type: 'test'
+  ...
+# Embedded database: PostgreSQL 18.6 (PGlite 0.5.15) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit
+# Subtest: SQL: all 25 baseline tables/columns have forced RLS and facility indexes
+ok 10 - SQL: all 25 baseline tables/columns have forced RLS and facility indexes
+  ---
+  duration_ms: 6262.5591
+  type: 'test'
+  ...
+# Subtest: SQL: staff and residents cannot read another facility or resident
+ok 11 - SQL: staff and residents cannot read another facility or resident
+  ---
+  duration_ms: 80.1977
+  type: 'test'
+  ...
+# Subtest: SQL: staff MFA, active membership and active staff identity are enforced
+ok 12 - SQL: staff MFA, active membership and active staff identity are enforced
+  ---
+  duration_ms: 34.194
+  type: 'test'
+  ...
+# Subtest: SQL: anonymous, role escalation, direct ledger inserts and destructive grants denied
+ok 13 - SQL: anonymous, role escalation, direct ledger inserts and destructive grants denied
+  ---
+  duration_ms: 65.446
+  type: 'test'
+  ...
+# Subtest: SQL: cross-facility insert, foreign keys and facility reassignment denied
+ok 14 - SQL: cross-facility insert, foreign keys and facility reassignment denied
+  ---
+  duration_ms: 31.8919
+  type: 'test'
+  ...
+# Subtest: SQL: staff cannot inspect confidential complaints; subject auditor is excluded
+ok 15 - SQL: staff cannot inspect confidential complaints; subject auditor is excluded
+  ---
+  duration_ms: 35.6604
+  type: 'test'
+  ...
+# Subtest: SQL: database rejects historical bed overlap and conflicting shifts
+ok 16 - SQL: database rejects historical bed overlap and conflicting shifts
+  ---
+  duration_ms: 28.3939
+  type: 'test'
+  ...
+# Subtest: SQL: named housing approver, appeal, consent recorder and immutable consent enforced
+ok 17 - SQL: named housing approver, appeal, consent recorder and immutable consent enforced
+  ---
+  duration_ms: 30.1146
+  type: 'test'
+  ...
+# Subtest: SQL: append authenticates actor, denies foreign facility and retries stale head
+ok 18 - SQL: append authenticates actor, denies foreign facility and retries stale head
+  ---
+  duration_ms: 75.2247
+  type: 'test'
+  ...
+# Subtest: SQL: queued concurrent callers preserve one chain in embedded single-session engine
+ok 19 - SQL: queued concurrent callers preserve one chain in embedded single-session engine
+  ---
+  duration_ms: 226.564
+  type: 'test'
+  ...
+# Subtest: SQL: ledger/receipts reject mutations, rollback leaves no sequence gap, amendment appends
+ok 20 - SQL: ledger/receipts reject mutations, rollback leaves no sequence gap, amendment appends
+  ---
+  duration_ms: 208.4728
+  type: 'test'
+  ...
+# Subtest: SQL: driver and auditor cannot perform case-manager writes or inspect unrelated resident profiles
+ok 21 - SQL: driver and auditor cannot perform case-manager writes or inspect unrelated resident profiles
+  ---
+  duration_ms: 31.7354
+  type: 'test'
+  ...
+# Subtest: Service: verified mock provider identity is bound to SQL staff and signed append
+ok 22 - Service: verified mock provider identity is bound to SQL staff and signed append
+  ---
+  duration_ms: 44.1145
+  type: 'test'
+  ...
+# Subtest: RFC8785: number serialization, escapes, sorting and recursive objects
+ok 23 - RFC8785: number serialization, escapes, sorting and recursive objects
+  ---
+  duration_ms: 6.9603
+  type: 'test'
+  ...
+# Subtest: RFC8785: UTF-16 key ordering, no Unicode normalization
+ok 24 - RFC8785: UTF-16 key ordering, no Unicode normalization
+  ---
+  duration_ms: 1.7894
+  type: 'test'
+  ...
+# Subtest: RFC8785: reject duplicate keys, invalid Unicode, nonfinite and non-JSON values
+ok 25 - RFC8785: reject duplicate keys, invalid Unicode, nonfinite and non-JSON values
+  ---
+  duration_ms: 2.6978
+  type: 'test'
+  ...
+# Subtest: Signed ledger: independent verification and distinct correction preserve original
+ok 26 - Signed ledger: independent verification and distinct correction preserve original
+  ---
+  duration_ms: 5.5995
+  type: 'test'
+  ...
+# Subtest: Signed ledger: detect payload tamper even when attacker recomputes chain hash
+ok 27 - Signed ledger: detect payload tamper even when attacker recomputes chain hash
+  ---
+  duration_ms: 4.1948
+  type: 'test'
+  ...
+# Subtest: Signed ledger: detect wrong key, sequence gaps, swapped rows, facility changes and tail truncation
+ok 28 - Signed ledger: detect wrong key, sequence gaps, swapped rows, facility changes and tail truncation
+  ---
+  duration_ms: 6.4347
+  type: 'test'
+  ...
+# Subtest: Merkle: all odd/even batch proofs verify and modified sibling fails
+ok 29 - Merkle: all odd/even batch proofs verify and modified sibling fails
+  ---
+  duration_ms: 15.0262
+  type: 'test'
+  ...
+# Subtest: Archive: missing receipts and metadata without external/TSA verification fail closed
+ok 30 - Archive: missing receipts and metadata without external/TSA verification fail closed
+  ---
+  duration_ms: 0.9905
+  type: 'test'
+  ...
+# Subtest: Migration runner: atomic clean apply, checksum reapplication and modified-history rejection
+ok 31 - Migration runner: atomic clean apply, checksum reapplication and modified-history rejection
+  ---
+  duration_ms: 7259.5993
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16619.8282

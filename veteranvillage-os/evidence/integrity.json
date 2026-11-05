@@ -1,0 +1,60 @@
+{
+  "baseline": {
+    "bytes": 48551,
+    "sha256": "a9bb873b5213592e3023c968b37952c5f40cc75048cc611096165e7f5b0c5723",
+    "valid": true
+  },
+  "branch": "feature/veteranvillage-phase1",
+  "main_commit": "cb4a592a66ea8e6512eba989252643bcc6845049",
+  "marketing_files": [
+    {
+      "path": ".openai/hosting.json",
+      "sha256": "6b0bc7849a74f4fae718ce7f9660b16f8b89c2d2efc5720065a9bbfaaa8836d0",
+      "git_blob": "c586d708c0a845be69d0100c818869202941c22a",
+      "main_blob": "c586d708c0a845be69d0100c818869202941c22a",
+      "raw_bytes_match_git_blob": true,
+      "matches_main": true
+    },
+    {
+      "path": "archive/previous-concept.html",
+      "sha256": "80c6e1cabe6f064d61fe78c4a36aea5bba3a2ef3088406fae5eb2990c4e3ef12",
+      "git_blob": "4a9badae4fcce74d67d77d675d227fbb373f8251",
+      "main_blob": "4a9badae4fcce74d67d77d675d227fbb373f8251",
+      "raw_bytes_match_git_blob": true,
+      "matches_main": true
+    },
+    {
+      "path": "archive/previous-concept.js",
+      "sha256": "800748a4c3e7cb39a482540fd25bc9a46fa402e946b13fb00d143e7f2043e701",
+      "git_blob": "db4651dc156214b56c5302153e2d0031534283d0",
+      "main_blob": "db4651dc156214b56c5302153e2d0031534283d0",
+      "raw_bytes_match_git_blob": true,
+      "matches_main": true
+    },
+    {
+      "path": "dist/app.js",
+      "sha256": "ce041b93d4b17764d2cb28f4ee66b61680af7d69cd03184cd34863df05401794",
+      "git_blob": "6baf217bf6b8e445fb456cc2e619da0e0a38fb2b",
+      "main_blob": "6baf217bf6b8e445fb456cc2e619da0e0a38fb2b",
+      "raw_bytes_match_git_blob": false,
+      "matches_main": true
+    },
+    {
+      "path": "dist/ecosystem.css",
+      "sha256": "58c519e719533fb28decf1f07615c604b7b8770fa06c2b86c638c0197ea8bda4",
+      "git_blob": "5cdce86ce110842243b15db446ea604e5e0d06f1",
+      "main_blob": "5cdce86ce110842243b15db446ea604e5e0d06f1",
+      "raw_bytes_match_git_blob": false,
+      "matches_main": true
+    },
+    {
+      "path": "dist/index.html",
+      "sha256": "a08de8228eee086e3f7b495a32279a7649b16305ed440b6bbf8e8415a54be7d5",
+      "git_blob": "d789cd86d5136cde333e66c26f18a34ecb4d434a",
+      "main_blob": "d789cd86d5136cde333e66c26f18a34ecb4d434a",
+      "raw_bytes_match_git_blob": false,
+      "matches_main": true
+    }
+  ],
+  "marketing_unchanged": true
+}

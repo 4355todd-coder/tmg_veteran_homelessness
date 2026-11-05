@@ -1,0 +1,1468 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "project": {
+    "name": "VeteranVillage-OS",
+    "version": "1.2.0",
+    "status": "BUILD_SPECIFICATION_NOT_DEPLOYED",
+    "architecture_pattern": "Modular Monolith / Responsive PWA + Managed PostgreSQL + Independent Local SOS Gateway + External Immutable Anchor",
+    "target_environments": [
+      "Android/iOS Capacitor",
+      "Tablet kiosk",
+      "Desktop web"
+    ],
+    "revision_notes": [
+      "Preserves V1.1 functionality while fixing immutable archive status, duty coverage, local emergency independence and evidence certification",
+      "Adds staff breaks, consent history and withdrawal, delivery receipts, human emergency acknowledgment",
+      "Prevents automated adverse housing decisions and protects original records"
+    ]
+  },
+  "architecture": {
+    "frontend": "Next.js 15 / React 19 / TypeScript / Tailwind / shadcn-ui / TanStack Query / Zustand",
+    "backend": "Supabase PostgreSQL 16, RLS, PostGIS, pgcrypto; server-side privileged service layer",
+    "offline": "Serwist for permitted app assets, IndexedDB encrypted minimal queue with idempotent replay; no sensitive content in shared kiosk caches",
+    "authentication": "Supabase Auth; staff MFA (WebAuthn/TOTP subject to provider verification), resident optional SMS OTP or assisted kiosk",
+    "voice": "Gemini Live with explicit read-back confirmation; optional local Whisper on supported hardware; never silently execute consequential actions",
+    "external_anchor": "S3 Object Lock Compliance Mode, versioned object receipt, daily Merkle root and independently verified RFC3161 timestamp; Wasabi alternative only after feature validation",
+    "local_gateway": "Dedicated powered on-site gateway with independent physical SOS inputs, watchdog, UPS, local alarms and event spool; cloud may synchronize later"
+  },
+  "database_schema": {
+    "dialect": "PostgreSQL 16",
+    "tables": [
+      {
+        "name": "locations",
+        "description": "Physical building, room and bed inventory; occupancy derived from active assignments",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "building_name",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "room_number",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "bed_identifier",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          }
+        ],
+        "checks": [
+          "UNIQUE(building_name,room_number,bed_identifier)"
+        ],
+        "indexes": []
+      },
+      {
+        "name": "staff_users",
+        "description": "Staff accounts with least-privilege access",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "auth_user_id",
+            "type": "UUID",
+            "constraints": "UNIQUE NOT NULL REFERENCES auth.users(id)"
+          },
+          {
+            "name": "full_name",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "email",
+            "type": "TEXT",
+            "constraints": "UNIQUE NOT NULL"
+          },
+          {
+            "name": "role",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(role IN ('SUPER_ADMIN','CASE_MANAGER','DUTY_OFFICER','DRIVER','HOUSING_SPECIALIST','MAINTENANCE','AUDITOR'))"
+          },
+          {
+            "name": "is_active",
+            "type": "BOOLEAN",
+            "constraints": "NOT NULL DEFAULT true"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "veterans",
+        "description": "Minimal resident profile and housing stay data",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "auth_user_id",
+            "type": "UUID",
+            "constraints": "UNIQUE REFERENCES auth.users(id)"
+          },
+          {
+            "name": "first_name",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "last_name",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "assigned_case_manager_id",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) "
+          },
+          {
+            "name": "intake_date",
+            "type": "DATE",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "stay_tier",
+            "type": "INTEGER",
+            "constraints": "NOT NULL DEFAULT 30 CHECK(stay_tier IN (30,60,90))"
+          },
+          {
+            "name": "extension_status",
+            "type": "TEXT",
+            "constraints": "NOT NULL DEFAULT 'NONE' CHECK(extension_status IN ('NONE','ELIGIBLE','REQUESTED','APPROVED','DENIED'))"
+          },
+          {
+            "name": "phone_number",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "is_active",
+            "type": "BOOLEAN",
+            "constraints": "NOT NULL DEFAULT true"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "bed_assignments",
+        "description": "Time-bounded resident bed assignments",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) NOT NULL"
+          },
+          {
+            "name": "location_id",
+            "type": "UUID",
+            "constraints": "REFERENCES locations(id) NOT NULL"
+          },
+          {
+            "name": "assigned_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          },
+          {
+            "name": "released_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": ""
+          }
+        ],
+        "checks": [
+          "CHECK(released_at IS NULL OR released_at > assigned_at)"
+        ],
+        "indexes": [
+          "UNIQUE(location_id) WHERE released_at IS NULL",
+          "UNIQUE(veteran_id) WHERE released_at IS NULL"
+        ]
+      },
+      {
+        "name": "resident_consents",
+        "description": "Versioned consent, withdrawal and alternative check-in; append-only history",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) NOT NULL"
+          },
+          {
+            "name": "consent_type",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(consent_type IN ('GEOFENCE','VOICE'))"
+          },
+          {
+            "name": "policy_version",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "decision",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(decision IN ('GRANTED','WITHDRAWN','DECLINED'))"
+          },
+          {
+            "name": "recorded_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          },
+          {
+            "name": "recorded_by",
+            "type": "UUID",
+            "constraints": ""
+          },
+          {
+            "name": "channel",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "evidence_reference",
+            "type": "TEXT",
+            "constraints": ""
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "staff_shifts",
+        "description": "Scheduled and actual shift intervals, never infer hours worked from a roster",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "staff_user_id",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) NOT NULL"
+          },
+          {
+            "name": "scheduled_start",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "scheduled_end",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "clock_in_time",
+            "type": "TIMESTAMPTZ",
+            "constraints": ""
+          },
+          {
+            "name": "clock_out_time",
+            "type": "TIMESTAMPTZ",
+            "constraints": ""
+          },
+          {
+            "name": "duty_role_title",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "station_location",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "supervisor_signoff_id",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) "
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          }
+        ],
+        "checks": [
+          "CHECK(scheduled_end > scheduled_start)",
+          "CHECK(clock_out_time IS NULL OR (clock_in_time IS NOT NULL AND clock_out_time >= clock_in_time))"
+        ],
+        "indexes": []
+      },
+      {
+        "name": "staff_breaks",
+        "description": "Actual paid/unpaid break intervals, including cross-midnight shifts",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "shift_id",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_shifts(id) NOT NULL"
+          },
+          {
+            "name": "started_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "ended_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": ""
+          },
+          {
+            "name": "is_paid",
+            "type": "BOOLEAN",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "coverage_replacement_shift_id",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_shifts(id)"
+          }
+        ],
+        "checks": [
+          "CHECK(ended_at IS NULL OR ended_at >= started_at)"
+        ],
+        "indexes": []
+      },
+      {
+        "name": "coverage_requirements",
+        "description": "Explicit approved duty requirements by facility and time window",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "facility_code",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "duty_role_title",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "effective_from",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "effective_until",
+            "type": "TIMESTAMPTZ",
+            "constraints": ""
+          },
+          {
+            "name": "required_count",
+            "type": "INTEGER",
+            "constraints": "NOT NULL CHECK(required_count >= 0)"
+          },
+          {
+            "name": "source_document_ref",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "approved_by",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) NOT NULL"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "coverage_gap_events",
+        "description": "Detected uncovered intervals and unknown-coverage conditions",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "facility_code",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "duty_role_title",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "gap_started_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "gap_ended_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": ""
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(status IN ('OPEN','ACKNOWLEDGED','RESOLVED','FALSE_POSITIVE'))"
+          },
+          {
+            "name": "reason",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "acknowledged_by",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) "
+          },
+          {
+            "name": "acknowledged_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": ""
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "presence_logs",
+        "description": "Voluntary coarse boundary state; never store raw GPS coordinates",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) NOT NULL"
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(status IN ('ON_PROPERTY','AWAY_AUTHORIZED_PASS','AWAY_GENERAL'))"
+          },
+          {
+            "name": "verification_source",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(verification_source IN ('VOLUNTARY_GEOFENCE','KIOSK_INTERACTION','STAFF_OVERRIDE'))"
+          },
+          {
+            "name": "event_timestamp",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "nightly_checks",
+        "description": "Resident check-ins, not automated discipline",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) NOT NULL"
+          },
+          {
+            "name": "check_date",
+            "type": "DATE",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(status IN ('CONFIRMED_ON_SITE','PERMITTED_LEAVE','UNACCOUNTED','STAFF_VERIFIED'))"
+          },
+          {
+            "name": "method",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(method IN ('APP_SELF','KIOSK','VOICE_AGENT','STAFF_DOOR_VISIT'))"
+          },
+          {
+            "name": "verified_on_site",
+            "type": "BOOLEAN",
+            "constraints": "NOT NULL DEFAULT false"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "meal_logs",
+        "description": "Meal access and inventory checkout; never treat a missed entry as proof of missed nutrition",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) NOT NULL"
+          },
+          {
+            "name": "meal_slot",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(meal_slot IN ('BREAKFAST_8AM','LUNCH_12PM','DINNER_6PM'))"
+          },
+          {
+            "name": "source",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(source IN ('FREEZER','PANTRY_SELF','SPONSORED','SKIPPED','OFF_SITE'))"
+          },
+          {
+            "name": "item_taken",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "emergency_alerts",
+        "description": "SOS lifecycle and physical location at trigger time",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) "
+          },
+          {
+            "name": "location_id",
+            "type": "UUID",
+            "constraints": "REFERENCES locations(id) "
+          },
+          {
+            "name": "triggered_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "constraints": "NOT NULL DEFAULT 'ACTIVE' CHECK(status IN ('ACTIVE','ACKNOWLEDGED','DISPATCHED','RESOLVED','FALSE_ALARM'))"
+          },
+          {
+            "name": "resolved_by_staff_id",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) "
+          },
+          {
+            "name": "resolution_notes",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "resolved_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": ""
+          },
+          {
+            "name": "client_event_id",
+            "type": "UUID",
+            "constraints": "UNIQUE NOT NULL"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "emergency_dispatch_attempts",
+        "description": "Each channel send, provider receipt and failure",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "alert_id",
+            "type": "UUID",
+            "constraints": "REFERENCES emergency_alerts(id) NOT NULL"
+          },
+          {
+            "name": "channel",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(channel IN ('WEBSOCKET','TWILIO','TELNYX','LOCAL_GATEWAY','LOCAL_SIREN'))"
+          },
+          {
+            "name": "attempted_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          },
+          {
+            "name": "provider_message_id",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "delivery_state",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(delivery_state IN ('QUEUED','SENT','DELIVERED','FAILED','UNKNOWN'))"
+          },
+          {
+            "name": "failure_code",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "idempotency_key",
+            "type": "TEXT",
+            "constraints": "UNIQUE NOT NULL"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "emergency_acknowledgments",
+        "description": "Human acknowledgment is distinct from message delivery",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "alert_id",
+            "type": "UUID",
+            "constraints": "REFERENCES emergency_alerts(id) NOT NULL"
+          },
+          {
+            "name": "staff_user_id",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) NOT NULL"
+          },
+          {
+            "name": "acknowledged_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          },
+          {
+            "name": "response_action",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "housing_stabilization_goals",
+        "description": "Track housing milestones and outcomes; human controls eligibility decisions",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) NOT NULL"
+          },
+          {
+            "name": "housing_track",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(housing_track IN ('HUD_VASH','SSVF_RAPID_REHOUSING','INDEPENDENT','FAMILY_REUNIFICATION'))"
+          },
+          {
+            "name": "voucher_status",
+            "type": "TEXT",
+            "constraints": "NOT NULL DEFAULT 'NOT_APPLIED' CHECK(voucher_status IN ('NOT_APPLIED','APPLICATION_PENDING','VOUCHER_ISSUED','UNIT_SEARCHING','INSPECTION_PENDING','LEASE_SIGNED'))"
+          },
+          {
+            "name": "target_transition_date",
+            "type": "DATE",
+            "constraints": ""
+          },
+          {
+            "name": "actual_exit_date",
+            "type": "DATE",
+            "constraints": ""
+          },
+          {
+            "name": "exit_destination_type",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "housing_barrier_actions",
+        "description": "Assigned barrier-resolution actions",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "goal_id",
+            "type": "UUID",
+            "constraints": "REFERENCES housing_stabilization_goals(id) NOT NULL"
+          },
+          {
+            "name": "barrier_type",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(barrier_type IN ('ID_RESTORATION','BENEFITS_CLAIM','DEBT_RESOLUTION','LANDLORD_NEGOTIATION','SECURITY_DEPOSIT','OTHER'))"
+          },
+          {
+            "name": "action_item",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "assigned_staff_id",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) "
+          },
+          {
+            "name": "due_date",
+            "type": "DATE",
+            "constraints": ""
+          },
+          {
+            "name": "is_resolved",
+            "type": "BOOLEAN",
+            "constraints": "NOT NULL DEFAULT false"
+          },
+          {
+            "name": "resolved_date",
+            "type": "DATE",
+            "constraints": ""
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "housing_decisions",
+        "description": "Human-authorized extensions, exits and adverse decisions with appeal route",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) NOT NULL"
+          },
+          {
+            "name": "decision_type",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "decision",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "reason",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "authorized_by",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) NOT NULL"
+          },
+          {
+            "name": "decided_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          },
+          {
+            "name": "appeal_information",
+            "type": "TEXT",
+            "constraints": ""
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "transport_requests",
+        "description": "Transportation and mobility needs",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) NOT NULL"
+          },
+          {
+            "name": "destination_name",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "destination_address",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "purpose",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(purpose IN ('VA_MEDICAL','PHARMACY','HOUSING_SEARCH','LEGAL_WORK','PERSONAL'))"
+          },
+          {
+            "name": "departure_time",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "return_time",
+            "type": "TIMESTAMPTZ",
+            "constraints": ""
+          },
+          {
+            "name": "mobility_needs",
+            "type": "TEXT",
+            "constraints": "NOT NULL DEFAULT 'STANDARD' CHECK(mobility_needs IN ('STANDARD','WHEELCHAIR','WALKER','OTHER'))"
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "constraints": "NOT NULL DEFAULT 'REQUESTED' CHECK(status IN ('REQUESTED','APPROVED','DISPATCHED','COMPLETED','DENIED'))"
+          },
+          {
+            "name": "assigned_driver_id",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) "
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "resident_admin_tasks",
+        "description": "Staff-owned service obligations and documented exceptions",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) NOT NULL"
+          },
+          {
+            "name": "assigned_staff_id",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) NOT NULL"
+          },
+          {
+            "name": "task_title",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "due_date",
+            "type": "DATE",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "constraints": "NOT NULL DEFAULT 'PENDING' CHECK(status IN ('PENDING','OVERDUE','COMPLETED','EXEMPT'))"
+          },
+          {
+            "name": "completed_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": ""
+          },
+          {
+            "name": "compliance_notes",
+            "type": "TEXT",
+            "constraints": ""
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "agency_events",
+        "description": "External services and appointment opportunities",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "agency_name",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "event_title",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "event_date",
+            "type": "DATE",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "start_time",
+            "type": "TIME",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "end_time",
+            "type": "TIME",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "slot_duration_minutes",
+            "type": "INTEGER",
+            "constraints": "NOT NULL DEFAULT 30"
+          },
+          {
+            "name": "location_description",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "feedback_tickets",
+        "description": "Complaint and suggestion intake with independent confidential escalation",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "ticket_type",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(ticket_type IN ('COMPLAINT','SUGGESTION'))"
+          },
+          {
+            "name": "is_anonymous",
+            "type": "BOOLEAN",
+            "constraints": "NOT NULL DEFAULT false"
+          },
+          {
+            "name": "veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) "
+          },
+          {
+            "name": "category",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(category IN ('FACILITY','FOOD_PANTRY','NOISE','STAFF_CONDUCT','SAFETY','GENERAL'))"
+          },
+          {
+            "name": "severity",
+            "type": "TEXT",
+            "constraints": "NOT NULL DEFAULT 'STANDARD' CHECK(severity IN ('LOW','STANDARD','URGENT'))"
+          },
+          {
+            "name": "details",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "constraints": "NOT NULL DEFAULT 'SUBMITTED' CHECK(status IN ('SUBMITTED','UNDER_REVIEW','ACTION_TAKEN','RESOLVED'))"
+          },
+          {
+            "name": "admin_restricted",
+            "type": "BOOLEAN",
+            "constraints": "NOT NULL DEFAULT false"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "name": "verifiable_audit_ledger",
+        "description": "Immutable events; canonical bytes are hashed before insertion, including full signed envelope",
+        "columns": [
+          {
+            "name": "sequence_id",
+            "type": "BIGINT",
+            "constraints": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY"
+          },
+          {
+            "name": "record_uuid",
+            "type": "UUID",
+            "constraints": "UNIQUE NOT NULL"
+          },
+          {
+            "name": "timestamp_utc",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "actor_id",
+            "type": "UUID",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "actor_role",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "actor_signature_token",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "event_category",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "target_veteran_id",
+            "type": "UUID",
+            "constraints": "REFERENCES veterans(id) "
+          },
+          {
+            "name": "canonical_payload_bytes",
+            "type": "BYTEA",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "amends_sequence_id",
+            "type": "BIGINT",
+            "constraints": "REFERENCES verifiable_audit_ledger(sequence_id)"
+          },
+          {
+            "name": "amendment_reason",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "previous_record_hash",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "current_record_hash",
+            "type": "TEXT",
+            "constraints": "UNIQUE NOT NULL"
+          }
+        ],
+        "checks": [
+          "CHECK(octet_length(canonical_payload_bytes)>0)"
+        ],
+        "indexes": []
+      },
+      {
+        "name": "ledger_archive_receipts",
+        "description": "Separate immutable proof of external object storage; never update ledger",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "ledger_sequence_from",
+            "type": "BIGINT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "ledger_sequence_to",
+            "type": "BIGINT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "merkle_root",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "object_uri",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "object_version_id",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "retention_until",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "object_lock_mode",
+            "type": "TEXT",
+            "constraints": "NOT NULL CHECK(object_lock_mode='COMPLIANCE')"
+          },
+          {
+            "name": "tsa_token_object_uri",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "anchored_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          }
+        ],
+        "checks": [
+          "CHECK(ledger_sequence_to >= ledger_sequence_from)"
+        ],
+        "indexes": []
+      },
+      {
+        "name": "audit_export_jobs",
+        "description": "Audit package requests and independent verification outcomes",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PRIMARY KEY DEFAULT gen_random_uuid()"
+          },
+          {
+            "name": "requested_by",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id) NOT NULL"
+          },
+          {
+            "name": "requested_at",
+            "type": "TIMESTAMPTZ",
+            "constraints": "NOT NULL DEFAULT now()"
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "verification_result",
+            "type": "JSONB",
+            "constraints": ""
+          },
+          {
+            "name": "artifact_uri",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "certifier_id",
+            "type": "UUID",
+            "constraints": "REFERENCES staff_users(id)"
+          }
+        ],
+        "checks": [],
+        "indexes": []
+      }
+    ],
+    "migration_rules": [
+      "Create schemas, tables, FK constraints and indexes in dependency order",
+      "Use database migrations with rollback scripts; never drop existing data silently",
+      "Apply RLS deny-by-default to every resident-related table; enforce server-side tenant/facility isolation",
+      "Service role credentials never exposed to browsers or kiosks",
+      "Prefer soft-close and retention policy over cascading deletion of evidence-linked records",
+      "Use PostgreSQL exclusion constraints or transactional locking to prevent overlapping active bed assignments and conflicting shifts",
+      "All timestamps stored in UTC and displayed in facility local timezone"
+    ]
+  },
+  "ledger": {
+    "hashing": "SHA-256",
+    "canonicalization": "RFC 8785 JCS performed by vetted application library on the complete versioned event envelope, not JSONB::text",
+    "chain_rule": "H_i = SHA256(domain_separator || previous_hash_bytes || canonical_event_envelope_bytes); serialize in a single writer transaction using advisory lock or locked chain-head row",
+    "genesis_hash": "64 hexadecimal zeros",
+    "immutability": "Reject UPDATE/DELETE on ledger and archive receipts for application roles; separately restricted database ownership and backups",
+    "external_anchor": "Write immutable batches; independently verify version ID, compliance retention and TSA signature; alert on missing receipts",
+    "corrections": "Append new event with amends_sequence_id; never edit original",
+    "key_management": "Sign with managed KMS/HSM private keys; publish certificate/key identifiers and rotation history; never equate a string token with a digital signature",
+    "retention": "Seven years is a proposed configuration, not a verified legal requirement; approve record-class retention schedule, holds and privacy deletion exceptions before enabling irreversible Object Lock",
+    "verification": "Verify full canonical event envelope, chain order, external Merkle proof, object retention and timestamp signatures; detect sequence gaps and partial batches"
+  },
+  "sql_triggers_and_rules": {
+    "ledger_immutability_sql": "CREATE OR REPLACE FUNCTION fn_prevent_ledger_mutation() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Immutable record: append a correction instead'; END $$; CREATE TRIGGER trg_ledger_immutable BEFORE UPDATE OR DELETE ON verifiable_audit_ledger FOR EACH ROW EXECUTE FUNCTION fn_prevent_ledger_mutation(); CREATE TRIGGER trg_receipts_immutable BEFORE UPDATE OR DELETE ON ledger_archive_receipts FOR EACH ROW EXECUTE FUNCTION fn_prevent_ledger_mutation();",
+    "coverage_gap_engine": "Use scheduled worker every minute plus shift/break event triggers; compare configured coverage requirements against clocked-in and available staff by time interval; calculate overnight spans and breaks; create idempotent gap events; do not rely on CURRENT_DATE or trigger-only polling",
+    "shift_variance": "Compute scheduled vs actual start/end and net worked minutes in a service query or validated generated view; include paid and unpaid breaks and disputed off-clock work reports",
+    "consent_enforcement": "Require latest consent event GRANTED for geofence processing; withdrawal stops new processing immediately, invalidates pending device events and preserves non-geofence kiosk option"
+  },
+  "emergency_sos_engine": {
+    "design": "Parallel fanout with escalation and independent on-premises operation; do not rely on a sequential cloud-controlled LAN fallback",
+    "cloud_channels": [
+      "Supabase Realtime",
+      "Twilio SMS/Voice",
+      "Telnyx alternate provider"
+    ],
+    "local_channels": [
+      "Hardwired local SOS button",
+      "Independent gateway to LAN alarm",
+      "Gateway-to-physical siren radio link when tested"
+    ],
+    "acknowledgment": "Provider delivery is not human acknowledgment; require staff acknowledgment and documented response; escalate to designated backup on timeout",
+    "offline_behavior": "Local button activates local siren without WAN; queue durable signed event on gateway; reconcile with cloud using client_event_id after restoration",
+    "safety": "Provide clearly visible instructions for directly calling emergency services; system is not a substitute for 911",
+    "tests": [
+      "Internet down",
+      "Power loss with UPS",
+      "Wi-Fi down",
+      "Primary telecom down",
+      "Staff device offline",
+      "Duplicate event",
+      "No acknowledgment",
+      "Gateway restart",
+      "Local alarm hardware failure"
+    ]
+  },
+  "privacy_and_access": {
+    "geofence": "Opt-in only; on-device polygon classification; transmit binary boundary event only; no raw GPS, route history or passive location monitoring",
+    "alternatives": [
+      "Kiosk",
+      "Staff-assisted check-in",
+      "Voice check-in where consented"
+    ],
+    "grievances": "Restrict access to subject of complaint; independent escalation and anti-retaliation workflow",
+    "security": [
+      "Per-role and per-facility RLS tests",
+      "Rate limits",
+      "Kiosk session auto-clear",
+      "Encrypt backups and local queue",
+      "Audit privileged reads and exports",
+      "Data minimization",
+      "No automated discipline"
+    ]
+  },
+  "evidentiary_export": {
+    "standard": "Prepare verification reports and supporting declarations for counsel/custodian review under applicable FRE 902(13)/(14) procedures",
+    "limitations": [
+      "FRE admissibility is not automatic",
+      "28 USC 1746 provides an unsworn declaration mechanism, not automatic self-authentication",
+      "Qualified person review, notice and procedural requirements may apply",
+      "Preserve original bytes, metadata, chain of custody and validation reports"
+    ],
+    "deliverables": [
+      "Machine-verifiable manifest",
+      "SHA-256 and Merkle verification report",
+      "External object/version/retention evidence",
+      "RFC3161 timestamp verification",
+      "Custodian-reviewed declaration draft",
+      "Signed PDF package with export event"
+    ]
+  },
+  "api_and_service_routes": [
+    {
+      "method": "POST",
+      "endpoint": "/api/v1/emergency/sos",
+      "purpose": "Create idempotent SOS and trigger cloud/local independently"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/v1/emergency/acknowledge",
+      "purpose": "Record staff acknowledgment and action"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/v1/coverage/reconcile",
+      "purpose": "Authorized worker reconciles actual coverage and creates gap alerts"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/v1/housing/milestone-update",
+      "purpose": "Update housing milestones; no automated adverse determination"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/v1/housing/decision",
+      "purpose": "Authorized human decision with reason and appeal information"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/v1/geofence/presence-event",
+      "purpose": "Consent-gated binary event; reject raw coordinates and stale events"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/v1/consent/record",
+      "purpose": "Append consent grant/decline/withdrawal"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/v1/voice/parse",
+      "purpose": "Return uncommitted structured proposal"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/v1/voice/confirm",
+      "purpose": "Commit only after explicit authenticated confirmation"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/v1/audit/export-evidentiary-package",
+      "purpose": "Authorized export with chain and anchor validation"
+    }
+  ],
+  "agent_execution_phases": [
+    {
+      "phase": 1,
+      "name": "Database, access control and immutable ledger",
+      "deliverables": [
+        "Migrations and RLS policies",
+        "Atomic canonical hash writer",
+        "Separate archive receipts and immutable object store",
+        "Hash/anchor verifier"
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Independent emergency operation and coverage",
+      "deliverables": [
+        "On-site gateway prototype and failover tests",
+        "Human acknowledgments and escalation",
+        "Clock/break tracking and scheduled gap reconciliation",
+        "Offline queue and replay"
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "Resident services and housing",
+      "deliverables": [
+        "Housing goals, barriers, decisions and appeals",
+        "Meals, transport, agency events and grievances",
+        "Consent/withdrawal and kiosk alternatives",
+        "Role-based accessible dashboards"
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "Voice, export, validation and deployment",
+      "deliverables": [
+        "Voice parse/read-back/confirm",
+        "Custodian-reviewed evidence export",
+        "Capacitor and PWA builds",
+        "Security, accessibility, disaster recovery and field acceptance tests"
+      ]
+    }
+  ],
+  "completion_tests": [
+    "All migrations run on clean and upgrade databases",
+    "RLS cross-resident and cross-facility access denied",
+    "Ledger mutation denied and amendment succeeds",
+    "Concurrent writers preserve single valid chain",
+    "External anchor and TSA validation independently pass",
+    "Missing archive receipt generates alert",
+    "Consent withdrawal blocks geofence ingestion",
+    "Kiosk alternative works without location permission",
+    "Staff break and overnight gap detection passes",
+    "Off-clock work is reportable and retained",
+    "SOS works with WAN disconnected using physical local trigger",
+    "Cloud dispatch failure escalates and never falsely reports acknowledgment",
+    "Duplicate offline replay does not duplicate SOS or meal records",
+    "Housing extension/exit requires named human approver",
+    "Evidence export labels legal review as pending until completed",
+    "Recovery test restores data and local gateway event spool",
+    "No secrets in frontend bundles or logs",
+    "Kiosk clears session and sensitive local data",
+    "Accessibility and mobile workflows pass acceptance testing"
+  ],
+  "rollback_and_release": {
+    "predeploy": "Snapshot and verify backup; stage migrations; retain V1.1 source unmodified",
+    "rollback": "Revert application release via versioned deployment; apply tested forward-fix migrations for schema changes; never delete immutable ledger or S3 compliance-locked objects",
+    "release_gate": "No production approval until independent safety, privacy, security, legal and disaster-recovery checks pass"
+  },
+  "implementation_notes": [
+    "This JSON is an engineering blueprint, not executable SQL or a deployed product",
+    "Contractual staff coverage requirements must be verified from the actual governing contract; do not assume 24-hour staffing",
+    "Validate current library/provider versions, service support and costs before lockfile generation"
+  ]
+}

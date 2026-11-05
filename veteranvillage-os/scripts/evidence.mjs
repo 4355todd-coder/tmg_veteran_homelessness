@@ -1,0 +1,41 @@
+import {spawnSync} from 'node:child_process';
+import {readFile,writeFile,readdir,mkdir} from 'node:fs/promises';
+import {generateKeyPairSync,randomUUID,createPublicKey} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import {sha256,makeRecord,verifyRecords,GENESIS} from '../src/ledger.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url)),evidence=path.join(root,'evidence');
+await mkdir(evidence,{recursive:true});
+const run=(args)=>spawnSync(process.execPath,args,{cwd:root,encoding:'utf8',timeout:120000,windowsHide:true});
+const writeJson=(name,data)=>writeFile(path.join(evidence,name),JSON.stringify(data,null,2)+'\n');
+const tests=(await readdir(path.join(root,'test'))).filter(n=>n.endsWith('.test.mjs')).sort().map(n=>'test/'+n);
+const result=run(['--test','--test-concurrency=1','--test-reporter=tap',...tests]);
+await writeFile(path.join(evidence,'tests.tap'),result.stdout+(result.stderr?'\n'+result.stderr:''));
+const count=name=>Number(new RegExp('^# '+name+' (\\d+)','m').exec(result.stdout)?.[1]??0);
+const summary={command:'node --test --test-concurrency=1 --test-reporter=tap test/*.test.mjs',node:process.version,exit_code:result.status,error:result.error?.message??null,tests:count('tests'),pass:count('pass'),fail:count('fail'),skipped:count('skipped'),cancelled:count('cancelled'),test_names:[...result.stdout.matchAll(/^ok \d+ - (.+)$/gm)].map(m=>m[1])};
+await writeJson('test-results.json',summary);
+const native=run(['scripts/postgres-test.mjs']);
+await writeFile(path.join(evidence,'native-postgres.log'),native.stdout+native.stderr);
+// Export a synthetic independently readable example. No private key is ever saved.
+const{privateKey,publicKey}=generateKeyPairSync('ed25519'),facility=randomUUID(),actor=randomUUID();
+const bundle=[];
+for(let i=1;i<=3;i++)bundle.push(makeRecord({facility_id:facility,actor_id:actor,actor_role:'AUDITOR',event_category:'SYNTHETIC_DEMO',key_id:'ephemeral-demo',sequence_id:String(i),previous_record_hash:bundle.at(-1)?.current_record_hash??GENESIS,payload:{synthetic:true,index:i},...(i===3?{amends_sequence_id:'1',amendment_reason:'Synthetic correction'}:{})},privateKey));
+const checkpoint={sequence_id:'3',hash:bundle.at(-1).current_record_hash};
+await writeJson('demo-bundle.json',bundle);await writeJson('demo-trusted-keys.json',{'ephemeral-demo':publicKey.export({type:'spki',format:'pem'})});await writeJson('demo-checkpoint.json',checkpoint);
+await writeJson('demo-verification.json',{...verifyRecords(bundle,new Map([['ephemeral-demo',createPublicKey(publicKey.export({type:'spki',format:'pem'}))]]),checkpoint),synthetic_only:true,checkpoint_note:'Generated locally for reproducibility; not externally anchored or a trusted production checkpoint'});
+const cli=run(['scripts/verify.mjs','evidence/demo-bundle.json','evidence/demo-trusted-keys.json','evidence/demo-checkpoint.json']);
+await writeFile(path.join(evidence,'verifier-cli.log'),cli.stdout+cli.stderr);
+const baseline=await readFile(path.join(root,'baseline/VeteranVillage-OS-v1.2.0-corrected-build-sheet.json'));
+const repo=path.resolve(root,'..'),git=(args)=>spawnSync('git',['-c','safe.directory='+repo,'-C',repo,...args],{encoding:'utf8',windowsHide:true});
+const tracked=git(['ls-tree','-r','--name-only','main']);
+const marketing=[];
+for(const name of tracked.stdout.trim().split('\n').filter(Boolean)){
+ const original=spawnSync('git',['-c','safe.directory='+repo,'-C',repo,'show','main:'+name],{windowsHide:true});
+ const current=await readFile(path.join(repo,name));
+ const normalized=git(['hash-object','--path='+name,name]),committed=git(['rev-parse','main:'+name]);
+ marketing.push({path:name,sha256:sha256(current),git_blob:normalized.stdout.trim(),main_blob:committed.stdout.trim(),raw_bytes_match_git_blob:original.status===0&&current.equals(original.stdout),matches_main:normalized.status===0&&committed.status===0&&normalized.stdout.trim()===committed.stdout.trim()});
+}
+const integrity={baseline:{bytes:baseline.length,sha256:sha256(baseline),valid:baseline.length===48551&&sha256(baseline)==='a9bb873b5213592e3023c968b37952c5f40cc75048cc611096165e7f5b0c5723'},branch:git(['branch','--show-current']).stdout.trim(),main_commit:git(['rev-parse','main']).stdout.trim(),marketing_files:marketing,marketing_unchanged:tracked.status===0&&marketing.length>0&&marketing.every(x=>x.matches_main)};
+await writeJson('integrity.json',integrity);
+console.log(JSON.stringify({tests:summary,native_exit_code:native.status,verifier_exit_code:cli.status,integrity},null,2));
+if(result.status!==0||![0,2].includes(native.status)||cli.status!==0||!integrity.baseline.valid||!integrity.marketing_unchanged||integrity.branch!=='feature/veteranvillage-phase1')process.exitCode=1;

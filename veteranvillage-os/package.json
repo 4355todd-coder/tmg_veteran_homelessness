@@ -1,0 +1,15 @@
+{
+  "name": "veteranvillage-os-phase1",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "test:postgres": "node scripts/postgres-test.mjs",
+    "evidence": "node scripts/evidence.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": { "canonicalize": "5.1.0", "pg": "8.23.1" },
+  "devDependencies": { "@electric-sql/pglite": "0.5.15" }
+}
