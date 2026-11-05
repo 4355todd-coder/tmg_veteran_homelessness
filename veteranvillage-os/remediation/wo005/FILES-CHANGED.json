@@ -1,0 +1,250 @@
+{
+  "base_commit": "31464dec7c8e50e32c145f0a86d2df818932828f",
+  "branch": "feature/veteranvillage-phase1",
+  "files": [
+    {
+      "status": "M",
+      "path": "veteranvillage-os/.gitattributes"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/.gitignore"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/README.md"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/docs/ADR-002-wo005-remediation.md"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/migrations/004_security_fixes.sql"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/package-lock.json"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/package.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/CIC-VERIFICATION.md"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/CLAUDE_SECURITY_AUDIT_004.txt"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/FILE-MANIFEST.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/FILES-CHANGED.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/README.md"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/SHA256SUMS.txt"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/baseline-probes.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/demo-bundle.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/demo-checkpoint.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/demo-public-keys.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/demo-verification.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/embedded-results.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/embedded-tests.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/final-checks.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-attempt1/native-database.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-attempt1/native-migrations.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-attempt1/native-native-concurrency.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-attempt1/native-results.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-attempt1/native-role-matrix.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-attempt1/native-security-regressions.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-baseline-results.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-database.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-migrations.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-native-concurrency.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-results.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-role-matrix.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-security-regressions.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/native-wo005-baseline-probes.mjs.tap"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/original-evidence-verifier.log"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/preservation-before.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/preservation-results.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/supplemental-results.json"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/remediation/wo005/verifier-cli.log"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/scripts/migrate.mjs"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/scripts/verify.mjs"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/scripts/wo005-baseline-probes.mjs"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/scripts/wo005-evidence.mjs"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/scripts/wo005-manifest.mjs"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/scripts/wo005-native.mjs"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/src/clock-events.mjs"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/src/coverage.mjs"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/src/ledger.mjs"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/src/payload-policy.mjs"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/src/service.mjs"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/test/clock-events.test.mjs"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/test/coverage.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/test/database-harness.mjs"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/test/database.test.mjs"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/test/fixtures.mjs"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/test/ledger.test.mjs"
+    },
+    {
+      "status": "M",
+      "path": "veteranvillage-os/test/migrations.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/test/native-concurrency.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/test/role-matrix.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "veteranvillage-os/test/security-regressions.test.mjs"
+    }
+  ]
+}

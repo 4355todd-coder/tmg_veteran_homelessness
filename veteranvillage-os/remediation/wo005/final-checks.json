@@ -1,0 +1,14 @@
+{
+  "final_native_tests": "PASS",
+  "native_pass": 26,
+  "native_fail": 0,
+  "embedded_pass": 45,
+  "embedded_skip_native_only": 1,
+  "embedded_fail": 0,
+  "baseline_eight_defects_reproduced": true,
+  "all_test_servers_stopped": true,
+  "migration_004_sha256": "e2e074b229a8250036accd2d918c6a09c66a557d5691ce30fbbb111ef61de999",
+  "modified_files": 15,
+  "added_files": 46,
+  "deleted_files": 0
+}

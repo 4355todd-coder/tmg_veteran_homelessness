@@ -30,7 +30,7 @@ test('RFC8785: reject duplicate keys, invalid Unicode, nonfinite and non-JSON va
 });
 test('Signed ledger: independent verification and distinct correction preserve original',()=>{
  const a=first(),b=makeRecord({...base,sequence_id:'2',previous_record_hash:a.current_record_hash,amends_sequence_id:'1',amendment_reason:'Correct synthetic payload',payload:{x:2}},keys.privateKey);
- assert.deepEqual(verifyRecords([a,b],trust,expected(b)),{valid:true,records:2,terminal_hash:b.current_record_hash,external_anchor_verified:false});
+ assert.deepEqual(verifyRecords([a,b],trust,expected(b)),{valid:true,records:2,terminal_hash:b.current_record_hash,external_anchor_verified:false,column_binding_verified:true});
  assert.equal(parseCanonical(Buffer.from(a.canonical_payload_base64,'base64')).payload.x,1);
 });
 test('Signed ledger: detect payload tamper even when attacker recomputes chain hash',()=>{

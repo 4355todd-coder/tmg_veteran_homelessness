@@ -1,0 +1,72 @@
+[
+  {
+    "id": "C-2",
+    "probe": "P3",
+    "vulnerable": true,
+    "observed": "DUTY_OFFICER closed alert without acknowledgment/resolver/notes"
+  },
+  {
+    "id": "H-1",
+    "probe": "P2",
+    "vulnerable": true,
+    "observed": "DUTY_OFFICER rewrote clock-in without retained history"
+  },
+  {
+    "id": "H-2",
+    "probe": "P1",
+    "vulnerable": true,
+    "observed": "CASE_MANAGER bypassed named housing decision"
+  },
+  {
+    "id": "H-4",
+    "probe": "P6",
+    "vulnerable": true,
+    "observed": "Immutable personal free-text payload accepted (synthetic data only)"
+  },
+  {
+    "id": "H-3",
+    "probe": "P10",
+    "vulnerable": true,
+    "observed": "Owner TRUNCATE succeeded; probe transaction rolled back"
+  },
+  {
+    "id": "H-5",
+    "probe": "P9",
+    "vulnerable": true,
+    "observed": "Original verifier accepted changed SQL metadata"
+  },
+  {
+    "id": "C-3",
+    "probe": "P12",
+    "vulnerable": true,
+    "observed": {
+      "intervals": [
+        {
+          "start": "2026-11-04T22:00:00.000Z",
+          "end": "2026-11-05T06:00:00.000Z",
+          "required": 1,
+          "actual": 1,
+          "status": "COVERED",
+          "minutes": 480
+        }
+      ],
+      "paid_minutes": {
+        "S": 480
+      },
+      "available_minutes": {
+        "S": 480
+      },
+      "gap_minutes": 0,
+      "unknown_minutes": 0
+    }
+  },
+  {
+    "id": "C-1",
+    "probe": "P14",
+    "vulnerable": true,
+    "observed": {
+      "code": "54001",
+      "message": "stack depth limit exceeded"
+    }
+  }
+]

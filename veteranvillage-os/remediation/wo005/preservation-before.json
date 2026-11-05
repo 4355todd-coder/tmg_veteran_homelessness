@@ -1,0 +1,21 @@
+{
+  "baseline_commit": "31464dec7c8e50e32c145f0a86d2df818932828f",
+  "original_files": {
+    "migrations/001_schema.sql": "da9e9322e8e152902e0e5097ce7543d73f0369753ffe5a25b135129348350a1b",
+    "migrations/002_ledger.sql": "f1b17d9fb61e3ed33419c576eb9671d549748cb14b849b68726d4cc53da84a53",
+    "migrations/003_exclusion.sql": "c1a6fb53ff46b52152154b51f62071c3fab577d0215088fdc13c34693b4458a5",
+    "evidence/demo-bundle.json": "2180f2354100a167e740b4f22f7d031392494e5d0d3b9d5c1b230adb8cb101ba",
+    "evidence/demo-checkpoint.json": "4f012fd8a1c35b40db021fa32702a23406b6de4e17da4ec4b88e0d00694689d7",
+    "evidence/demo-trusted-keys.json": "14d24eb69241eee0b5bf8ebf1e5238d5f7179d6dec23214ece350a1631a65ec1",
+    "evidence/demo-verification.json": "047fb07d56b4b8b590e73c7d88a4f08d6e4aa154a6dd464cd4ebb3059aa68e82",
+    "evidence/integrity.json": "2893f563e04e1b642426aac586f8dc97a71a8ff53f0567ce055506b688556e3f",
+    "evidence/native-postgres.json": "97bc18274b183b37e3f03111c71fddf118ca3f2a7ea5eafaf653ac6a27054d53",
+    "evidence/native-postgres.log": "97bc18274b183b37e3f03111c71fddf118ca3f2a7ea5eafaf653ac6a27054d53",
+    "evidence/supplemental-checks.json": "1dbd27c3d6307b57ad7e88949e472de0011efe934ae35b4585f109762d215384",
+    "evidence/test-results.json": "a1e892d4f06b73e6525b6749f0b6d7bd6a51be98e6169d0362d9533301ac2e6c",
+    "evidence/tests.tap": "b6a57ed1c0cadea03adb6ce67ab1ffe85927ef7217faddbc5bed67feb4e3bdeb",
+    "evidence/verifier-cli.log": "de2556f32191a6760847f1c3269b18158f143d5124268bfbdf4f54449f37756f",
+    "baseline/VeteranVillage-OS-v1.2.0-corrected-build-sheet.json": "a9bb873b5213592e3023c968b37952c5f40cc75048cc611096165e7f5b0c5723"
+  },
+  "audit_sha256": "a0af169418336da2190072e796c72b8a03e3cbf574d86fe87aae5271ff131414"
+}

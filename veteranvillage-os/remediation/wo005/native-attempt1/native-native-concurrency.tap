@@ -1,0 +1,32 @@
+TAP version 13
+# Concurrency owner: {"current_user":"vv_owner","session_user":"vv_test_runner","rolsuper":false,"rolbypassrls":false}
+# Subtest: Native: 32 writers × three isolation levels plus bounded hostile advisory-lock contention
+not ok 1 - Native: 32 writers × three isolation levels plus bounded hostile advisory-lock contention
+  ---
+  duration_ms: 1284.4768
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\native-concurrency.test.mjs:8:1'
+  failureType: 'testCodeFailure'
+  error: 'permission denied to set role "vv_writer"'
+  code: '42501'
+  name: 'error'
+  stack: |-
+    C:\Users\tms34\OneDrive\Desktop\WEB_HIVE\web-hive\veteranvillage-os\node_modules\pg\lib\client.js:694:17
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async prepare (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/native-concurrency.test.mjs:16:4)
+    async appendWithRetry (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/src/ledger.mjs:72:24)
+    async file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/native-concurrency.test.mjs:20:203
+    async Promise.all (index 0)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/native-concurrency.test.mjs:20:15)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1602.6097

@@ -1,0 +1,18 @@
+{
+  "engine": "PostgreSQL 18.6 / PGlite 0.5.15; non-superuser no-bypass owner",
+  "migration_004_sha256": "e2e074b229a8250036accd2d918c6a09c66a557d5691ce30fbbb111ef61de999",
+  "node": "v24.15.0",
+  "exit_code": 0,
+  "tests": 46,
+  "pass": 45,
+  "fail": 0,
+  "skipped": 1,
+  "cancelled": 0,
+  "skip_note": "Native multi-session test intentionally skips in the embedded run; execute test:wo005:native separately.",
+  "owner_proofs": [
+    "# Owner proof: {\"current_user\":\"vv_owner\",\"session_user\":\"postgres\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}",
+    "# Migration owner: {\"current_user\":\"vv_owner\",\"session_user\":\"postgres\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}",
+    "# Matrix owner: {\"current_user\":\"vv_owner\",\"session_user\":\"postgres\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}",
+    "# Regression owner: {\"current_user\":\"vv_owner\",\"session_user\":\"postgres\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+  ]
+}

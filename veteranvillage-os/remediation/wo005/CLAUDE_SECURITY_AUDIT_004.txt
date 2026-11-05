@@ -1,0 +1,333 @@
+CLAUDE_SECURITY_AUDIT_004 — VeteranVillage-OS Phase 1 (31464de)
+Nov 4, 2026 · @TODD M SWAIN (THE MAN)
+Verdict and evidence basis
+NO-GO for any deployment that holds real resident data. Phase 1 is a solid foundation: facility isolation, MFA gating, self-escalation blocks and the ledger's concurrent writes all held under independent test on real PostgreSQL 16. But 3 Critical and 5 High defects were reproduced, including an SOS that can be closed with no human acknowledgment and a staffing engine that reports a night as covered when nobody is there.
+What was audited. The operator's Base64 bundle decoded to 95,978 bytes with SHA-256 fcc7f552…cdec, exactly the hash supplied. It contains branch feature/veteranvillage-phase1 at commit 31464dec7c8e50e32c145f0a86d2df818932828f, with 44 files added under veteranvillage-os/. The committed baseline JSON is byte-identical to the authoritative V1.2.0 (SHA-256 a9bb873b…c5723). The first upload had been corrupted in transit and was not used.
+How it was tested. Codex's reported results were not accepted as proof; every result below was produced by this reviewer.
+Run
+Environment
+Outcome
+Codex unit and SQL suite
+Embedded PGlite (reports PostgreSQL 18.6), Node 22.23
+31 of 31 pass, reproduced
+Codex native suite (test:postgres)
+Real PostgreSQL 16.15, fresh local cluster
+PASS. Codex recorded this as BLOCKED; it has now been run
+13 adversarial probes (P1–P13)
+Real PostgreSQL 16.15, separate fresh cluster
+10 defects, 1 functional gap, 1 trust boundary, 1 control holds
+Owner-privilege probe (P14)
+Real PostgreSQL 16.15, two fresh clusters
+Fails with non-superuser owner lacking RLS bypass
+Manifest and artifact checks
+Clean copy of commit
+Pass: 42 artifact files match recorded SHA-256
+No code in Codex's repository was modified; all work ran on copies. Hosted Supabase was not tested. Probe scripts and raw results are attached for re-execution.
+Critical findings
+Three findings block deployment: one that breaks every staff query on a normally configured database, and two life-safety failures. Each was reproduced on PostgreSQL 16.15.
+C-1 Staff access fails unless the function owner can bypass RLS (P14)
+The helpers vv_private.staff_role(), is_resident(), facility_member() and own_staff() are SECURITY DEFINER functions that read vv.staff_users and vv.veterans. Those tables have FORCE ROW LEVEL SECURITY, and their policies call the same helpers.
+• Owner without RLS bypass: a SUPER_ADMIN reading vv.veterans fails with 54001 stack depth limit exceeded. The helper re-enters its own policy until the stack runs out. Every staff read and write breaks.
+• Owner with RLS bypass: the same query returns the expected 1 row.
+• Why Codex's tests missed it: every test runs migrations as a database superuser, which always bypasses RLS. All 31 recorded SQL results therefore cover only that configuration.
+• Unknown: whether the hosted Supabase owner role has RLS bypass was not verified here. Until it is, Phase 1's access control is unproven on the target platform.
+This matches V-T20 in the security review, which predicted it.
+C-2 An SOS can be closed with no human acknowledgment (P3)
+A DUTY_OFFICER ran UPDATE vv.emergency_alerts SET status='RESOLVED' on an active alert. It succeeded with zero rows in emergency_acknowledgments, no resolved_by_staff_id and no notes. The spec's own completion test requires that the system "never falsely reports acknowledgment" (completion_tests[11]). Nothing in the schema ties alert status to a human acknowledgment.
+C-3 Coverage engine reports a night as covered when no one is on duty (P12)
+In src/coverage.mjs, an open clock-in is treated as present until the end of the query window, however old it is. A staff member who clocked in three nights ago and never clocked out made tonight's 22:00–06:00 window report COVERED with 0 gap minutes. A forgotten clock-out hides a real overnight gap. The engine is not yet wired to a scheduled worker (Phase 2), so this is a defect in a delivered module, not yet a live alert failure.
+Confirmed defects
+13 findings were reproduced by execution (every probe P1–P14 except P13, where the control held) and 3 more come from code review only, labeled as such. "Reproduced" means the stated action was run on PostgreSQL 16.15 or against the shipped module, and the observed result is quoted. Review IDs refer to CLAUDE_SECURITY_REVIEW_V1.2.0.
+ID
+Sev
+Probe
+Observed result
+Review ID
+Patch
+C-1
+Critical
+P14
+Non-superuser owner without RLS bypass: staff read fails, stack depth limit exceeded. With bypass: works.
+V-T20
+PATCH-1
+C-2
+Critical
+P3
+DUTY_OFFICER set SOS RESOLVED; 0 acknowledgment rows, no resolver, no notes.
+V-24
+PATCH-2
+C-3
+Critical
+P12
+Clock-in 3 days old, never closed: tonight COVERED, gap 0 min.
+STF-02
+PATCH-3
+H-1
+High
+P2
+DUTY_OFFICER rewrote own clock-in 23:40 → 22:00; no history kept. Same UPDATE grant covers breaks.
+V-27
+PATCH-4
+H-2
+High
+P1
+CASE_MANAGER set extension_status='APPROVED', stay_tier=90 on vv.veterans; 0 housing_decisions rows. Defeats completion_tests[13].
+V-31
+PATCH-5
+H-3
+High
+P10
+Table owner ran TRUNCATE on the ledger; 0 rows remained. Row triggers do not fire on TRUNCATE.
+V-16
+PATCH-6
+H-4
+High
+P6
+Writer appended resident name, phone and case note in payload; now immutable and hash-chained.
+V-21
+PATCH-7
+H-5
+High
+P9
+Owner rewrote seq 2 actor_role/event_category columns; independent verifier still returned valid=true because it checks bytes, not columns.
+V-17
+PATCH-8
+M-1
+Medium
+P7
+Writer appended an event dated 2001-01-01; stored as-is. Ledger time is client-supplied.
+AD-09
+PATCH-9
+M-2
+Medium
+P4
+Same meal submission replayed twice → 2 rows. No client_event_id. Defeats completion_tests[12].
+V-25
+PATCH-10
+M-3
+Medium
+P5
+VOLUNTARY_GEOFENCE presence row inserted with no geofence consent on file. Defeats completion_tests[6] at the database.
+V-30
+PATCH-11
+M-4
+Medium
+P8
+A vv_writer session set claims for facility-2 staff with no bearer token and appended as them. Database identity equals whatever the backend asserts. Documented by Codex as a trust boundary.
+V-05
+PATCH-14
+L-1
+Low
+P11
+Residents cannot file complaints: no INSERT grant or policy exists on feedback_tickets for any role. Functional gap.
+V-09
+PATCH-13
+L-2
+Low
+Code review
+previous_record_hash has no UNIQUE constraint; fork prevention relies only on the advisory lock. Not tested.
+V-13
+PATCH-12
+L-3
+Low
+Code review
+Ledger advisory lock key 878500120 can be taken by any database session, stalling all appends. Not tested.
+—
+PATCH-12
+L-4
+Low
+Code review
+Merkle proofs do not bind leaf index or tree size; tree promotes odd nodes rather than RFC 6962 split. Not exploitable as tested; interoperability risk.
+V-19
+Later
+P13 is the one probe where the control held: a single overnight staff member's 30-minute unpaid break with no relief correctly produced a 30-minute gap.
+Independently verified controls
+The facility-isolation design, MFA gating and the ledger's write path work as Codex described, in the configurations tested. Each row was observed by this reviewer; "superuser owner" marks results that C-1 shows may not carry over to a non-superuser owner.
+Control
+Evidence
+Scope
+Baseline preserved
+Committed JSON SHA-256 equals a9bb873b…c5723, 48,551 bytes
+Byte-identical
+facility_id on all 25 tables, composite foreign keys, RLS enabled and forced
+Read in 001_schema.sql; Codex test re-run
+All 25 tables
+Cross-facility reads and inserts denied; facility reassignment blocked
+Codex tests re-run (pass)
+veterans, meal_logs; superuser owner
+No anonymous access; staff without MFA (aal1) see nothing; inactive staff or membership see nothing
+Codex tests re-run (pass)
+Superuser owner
+No self-escalation: authenticated has no write on staff_users or vv_private.memberships
+Grants read; Codex test re-run
+Closes V-04
+Housing decisions bind authorized_by to the caller and require reason and appeal; consents and acknowledgments immutable
+Codex tests re-run; trigger code read
+Insert path only (see H-2)
+Full-envelope hashing: SHA-256("VeteranVillage-OS:ledger:v1" 0x00 ‖ previous 32 bytes ‖ signed canonical bytes), identical in SQL and Node
+Code read in both; native suite compared all 32 stored hashes and bytes
+Closes V-18
+Ed25519 signature over the full unsigned envelope including sequence and previous hash; real signature replaces the text token
+Code read; verifier tests re-run
+Closes V-12
+Envelope columns derived from the hashed bytes at insert; actor and role must equal the caller
+Code read in append_ledger
+At insert only (see H-5)
+Concurrent appends: 32 appends across 10 real sessions produced one contiguous, verifiable chain
+Native PostgreSQL 16.15 run
+Closes V-13/V-14 for the app path
+Rolled-back append leaves no sequence gap
+Codex test re-run
+Closes V-14
+Overlapping bed assignments and staff shifts rejected, including a two-session race
+Native run and Codex tests
+Closes V-26 overlap part
+Migration runner applies all three migrations in one transaction with checksum history; rejects edited history
+Code read; native run applied and re-applied cleanly
+Clean database only
+Break accounting: unpaid break with no relief produces a gap
+P13
+Pure module
+Missing verification
+The largest gap is that nothing has run on hosted Supabase, and C-1 shows the local superuser results may not transfer. None of the items below has been tested by Codex or by this reviewer.
+Item
+Why it matters
+Who can close it
+Hosted Supabase: owner role attributes, real Auth and MFA tokens, which schemas PostgREST exposes
+C-1 depends on the owner role; vv may be reachable through the Data API
+Codex, with an approved test project (CIC)
+SQL tests run as a non-superuser owner
+Every recorded SQL result used a superuser, which bypasses RLS
+Codex (PATCH-1)
+Role × table × operation matrix
+8 of 25 tables have role-behavior tests (veterans, staff_users, meal_logs, feedback_tickets, housing_decisions, resident_consents, the ledger and receipts); 17 rely on policy text alone
+Codex
+Negative tests for P1–P12
+No test in the suite would have caught any of them
+Codex (each patch adds its probe as a test)
+Ledger under REPEATABLE READ / SERIALIZABLE isolation and lock contention
+Native race test used the default isolation only
+Codex
+Independent verification of a complete global chain
+Facility auditors only see their own rows; no custodian export exists, so no one can currently verify end to end
+CIC decision (global vs per-facility chain)
+External anchor, RFC 3161 timestamp, KMS keys
+Blocked by design; without them an owner can rewrite history undetected
+CIC infrastructure and retention decision
+V1.1 data upgrade and forward-fix rehearsal
+No V1.1 source supplied
+Operator
+Coverage engine on real data, scheduled worker, alerting
+Engine is a pure function; nothing calls it yet
+Phase 2
+SOS hardware, offline gateway, dispatch
+Outside Phase 1
+Phase 2
+Node 24 runtime
+Codex required Node 24; this reviewer's re-run used Node 22.23 and still passed 31/31
+Minor; re-run on 24 for completeness
+Required patches
+PATCH-1, -2, -5 and -6 were applied to a copy and pass 12 of 12 checks on PostgreSQL 16.15 with a non-superuser, no-bypass owner; the rest are proposed and untested. Codex must apply each as a new migration (004_…), never by editing 001–003, which would break the checksum history. Codex must then re-run its own 31 tests and add each probe as a regression test; this reviewer has not run Codex's suite with the patches applied.
+Tested patches (004_security_fixes.sql)
+-- PATCH-1 (C-1): helper functions are owned by the table owner. Without FORCE,
+-- the owner is exempt from these two tables' policies, which ends the recursion.
+-- The application must never connect as the owner.
+ALTER TABLE vv.staff_users NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE vv.veterans    NO FORCE ROW LEVEL SECURITY;
+
+-- PATCH-2 (C-2): status cannot leave ACTIVE without a human acknowledgment;
+-- closing needs a named resolver and notes.
+CREATE FUNCTION vv_private.guard_alert_status() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
+BEGIN
+  IF NEW.status <> 'ACTIVE' AND NOT EXISTS (
+       SELECT 1 FROM vv.emergency_acknowledgments a
+        WHERE a.facility_id = NEW.facility_id AND a.alert_id = NEW.id) THEN
+    RAISE EXCEPTION 'status % requires a human acknowledgment', NEW.status USING ERRCODE = '42501';
+  END IF;
+  IF NEW.status IN ('RESOLVED','FALSE_ALARM')
+     AND (NEW.resolved_by_staff_id IS NULL OR coalesce(btrim(NEW.resolution_notes),'') = '') THEN
+    RAISE EXCEPTION 'closing an alert requires a named resolver and notes' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION vv_private.guard_alert_status() FROM PUBLIC;
+CREATE TRIGGER guard_alert_status
+  BEFORE INSERT OR UPDATE OF status, resolved_by_staff_id, resolution_notes
+  ON vv.emergency_alerts FOR EACH ROW EXECUTE FUNCTION vv_private.guard_alert_status();
+
+-- PATCH-5 (H-2): stay tier and extension status change only through housing_decisions.
+REVOKE UPDATE ON vv.veterans FROM authenticated;
+GRANT UPDATE (first_name, last_name, phone_number, assigned_case_manager_id, is_active)
+  ON vv.veterans TO authenticated;
+
+-- PATCH-6 (H-3): statement-level TRUNCATE guards on every append-only table.
+CREATE TRIGGER no_truncate_ledger   BEFORE TRUNCATE ON vv.verifiable_audit_ledger   FOR EACH STATEMENT EXECUTE FUNCTION vv_private.reject_mutation();
+CREATE TRIGGER no_truncate_receipts BEFORE TRUNCATE ON vv.ledger_archive_receipts   FOR EACH STATEMENT EXECUTE FUNCTION vv_private.reject_mutation();
+CREATE TRIGGER no_truncate_consents BEFORE TRUNCATE ON vv.resident_consents         FOR EACH STATEMENT EXECUTE FUNCTION vv_private.reject_mutation();
+CREATE TRIGGER no_truncate_acks     BEFORE TRUNCATE ON vv.emergency_acknowledgments FOR EACH STATEMENT EXECUTE FUNCTION vv_private.reject_mutation();
+CREATE TRIGGER no_truncate_decision BEFORE TRUNCATE ON vv.housing_decisions         FOR EACH STATEMENT EXECUTE FUNCTION vv_private.reject_mutation();
+After PATCH-1, Codex's test asserting relforcerowsecurity on all 25 tables must exclude staff_users and veterans, and CI must run the whole SQL suite with a non-superuser owner. PATCH-5 removes the only direct path to extension_status; an AFTER INSERT trigger on housing_decisions must now set it (not yet written).
+Proposed patches (untested)
+Patch
+Fixes
+Change
+PATCH-3
+C-3
+In accountCoverage, an open clock-in counts only until its shift's scheduled_end plus a facility-set grace period (e.g. 60 min); beyond that the interval is UNKNOWN, never COVERED. Require each clock-in to belong to a scheduled shift. Add P12 as a test.
+PATCH-4
+H-1
+Append-only staff_clock_events table (review FIX-14); revoke UPDATE on clock_in_time, clock_out_time and all of staff_breaks; supervisor corrections are new events naming the event they correct.
+PATCH-7
+H-4
+Per-event_category payload schema allowlist in the service and in append_ledger; reject free-text and personal fields; store record IDs and keyed hashes (review FIX-10).
+PATCH-8
+H-5
+Export must include every ledger column, and the verifier must compare each column to the matching envelope field and fail on any difference. Add P9 as a test.
+PATCH-9
+M-1
+In append_ledger, reject an envelope whose timestamp_utc differs from now() by more than 120 seconds.
+PATCH-10
+M-2
+client_event_id uuid NOT NULL UNIQUE on meal_logs, presence_logs, nightly_checks; replay uses ON CONFLICT DO NOTHING (review FIX-13).
+PATCH-11
+M-3
+Trigger on presence_logs requiring the latest GEOFENCE consent to be GRANTED for VOLUNTARY_GEOFENCE rows (review FIX-12), with a total order on consents.
+PATCH-12
+L-2, L-3
+UNIQUE (previous_record_hash) on the ledger; replace the global advisory lock with a locked chain-head row only vv_writer can update.
+PATCH-13
+L-1
+Resident INSERT policy on feedback_tickets (own veteran_id only), plus an anonymous intake path that stores no veteran_id. Needs CIC decision F-13.
+PATCH-14
+M-4
+Dedicated writer login reachable only from the backend host; log every request.jwt.claims set by that login; consider verifying the signed JWT inside the database so the backend cannot assert an arbitrary identity. Needs CIC decision.
+Release recommendation
+Production or real-data deployment: NO-GO. Phase 1 as a development foundation: conditionally accept, once PATCH-1 to -6 land with regression tests and Codex's suite is re-run under a non-superuser owner. Phase 2 should not build on the current SOS or coverage code until C-2 and C-3 are fixed.
+Gates before the next audit
+[ ] PATCH-1, -2, -5, -6 applied as migration 004; Codex suite re-run with the patches; results attached raw.
+[ ] Full SQL suite run as a non-superuser owner in CI.
+[ ] PATCH-3 and -4 applied; P2 and P12 added as failing-then-passing tests.
+[ ] Probes P1–P12 converted into permanent regression tests.
+[ ] One run on an approved hosted Supabase test project, recording the owner role's attributes and which schemas the API exposes.
+[ ] Role × table × operation test matrix covering all 25 tables.
+Decisions for DICK/CIC
+ID
+Decision
+Reviewer recommendation
+A4-1
+Accept PATCH-1's approach (no FORCE on staff_users, veterans) or require a dedicated RLS-bypassing owner role?
+Accept PATCH-1. It is tested and does not depend on platform role attributes.
+A4-2
+Global ledger chain (Codex's choice) or one chain per facility?
+Per facility. Today no facility auditor can verify their own records end to end, and the custodian export that would allow it does not exist.
+A4-3
+What may a ledger payload contain?
+Record IDs, field names and keyed hashes only (PATCH-7). Decide before any real data, since entries cannot be removed later.
+A4-4
+How much should the database trust the backend's asserted identity (M-4)?
+At minimum PATCH-14's isolation and logging; in-database JWT verification if the platform allows it.
+A4-5
+Who may file complaints, and who reviews staff-conduct complaints (L-1, review F-13)?
+Residents through their own account plus an anonymous path; a reviewer outside the facility's reporting line.
+This audit's findings are the reviewer's own and should be checked by a second reviewer before CIC relies on them. Probe scripts, raw probe output and the patch verification output are attached to the conversation for re-execution.

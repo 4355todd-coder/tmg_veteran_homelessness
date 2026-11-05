@@ -16,14 +16,21 @@ function subtract(intervals,breaks) {
   return result;
 }
 const minutes = intervals => union(intervals).reduce((sum,[a,b])=>sum+(b-a)/60000,0);
-export function accountCoverage({facilityId, role, start, end, shifts=[], requirements=[]}) {
-  const [from,to]=range(start,end), staff=new Map(), paid=new Map();
+export function accountCoverage({facilityId, role, start, end, shifts=[], requirements=[],openShiftGraceMinutes}) {
+  if(!Number.isInteger(openShiftGraceMinutes)||openShiftGraceMinutes<0||openShiftGraceMinutes>120)throw Error('Explicit facility open-shift grace (0..120 minutes) required');
+  const [from,to]=range(start,end), staff=new Map(), paid=new Map(),stale=[];
   const clip=([a,b])=>[Math.max(a,from),Math.min(b,to)];
   for(const s of shifts) {
     if(s.facility_id!==facilityId || s.duty_role_title!==role || s.clock_in_time==null)continue;
     if(!s.staff_user_id)throw Error('Staff identity required');
-    const a=instant(s.clock_in_time), b=s.clock_out_time==null?to:instant(s.clock_out_time);
+    if(!s.id||!s.scheduled_start||!s.scheduled_end)throw Error('Clock must belong to a scheduled shift');
+    const [scheduledStart,scheduledEnd]=range(s.scheduled_start,s.scheduled_end);
+    if(scheduledEnd-scheduledStart>24*60*60000)throw Error('Scheduled shift exceeds 24 hours');
+    const a=instant(s.clock_in_time),expiry=scheduledEnd+openShiftGraceMinutes*60000;
+    const b=s.clock_out_time==null?Math.min(to,expiry):instant(s.clock_out_time);
     if(s.clock_out_time==null&&a>=to)continue;
+    if(s.clock_out_time==null&&expiry<to)stale.push(clip([Math.max(a,expiry),to]));
+    if(s.clock_out_time==null&&b<=a)continue;
     if(b<a)throw Error('Clock-out precedes clock-in');
     const work=[clip([a,b])].filter(([x,y])=>y>x), breaks=[], unpaid=[];
     for(const br of s.breaks??[]) {
@@ -42,7 +49,7 @@ export function accountCoverage({facilityId, role, start, end, shifts=[], requir
     const a=instant(r.effective_from),b=r.effective_until==null?Infinity:instant(r.effective_until);
     if(b<=a)throw Error('Invalid requirement interval');return{a,b,count:r.required_count};
   });
-  const points=[...new Set([from,to,...[...staff.values()].flat(2),...req.flatMap(r=>[r.a,r.b])].filter(x=>x>=from&&x<=to))].sort((a,b)=>a-b);
+  const points=[...new Set([from,to,...stale.flat(),...[...staff.values()].flat(2),...req.flatMap(r=>[r.a,r.b])].filter(x=>x>=from&&x<=to))].sort((a,b)=>a-b);
   const intervals=[];
   for(let i=0;i<points.length-1;i++){
     const a=points[i],b=points[i+1],configured=req.filter(r=>r.a<=a&&r.b>=b);
@@ -50,7 +57,8 @@ export function accountCoverage({facilityId, role, start, end, shifts=[], requir
     if(counts.size>1)throw Error('Conflicting coverage requirements');
     const required=configured[0]?.count??null;
     const actual=[...staff.values()].filter(ints=>ints.some(([x,y])=>x<=a&&y>=b)).length;
-    intervals.push({start:new Date(a).toISOString(),end:new Date(b).toISOString(),required,actual,status:required===null?'UNKNOWN':actual<required?'GAP':'COVERED',minutes:(b-a)/60000});
+    const uncertain=stale.some(([x,y])=>x<=a&&y>=b);
+    intervals.push({start:new Date(a).toISOString(),end:new Date(b).toISOString(),required,actual,status:required===null?'UNKNOWN':actual>=required?'COVERED':uncertain?'UNKNOWN':'GAP',stale_open_clock:uncertain,minutes:(b-a)/60000});
   }
   return {intervals,paid_minutes:Object.fromEntries([...paid].map(([id,ints])=>[id,minutes(ints)])),available_minutes:Object.fromEntries([...staff].map(([id,ints])=>[id,minutes(ints)])),gap_minutes:intervals.filter(x=>x.status==='GAP').reduce((n,x)=>n+x.minutes,0),unknown_minutes:intervals.filter(x=>x.status==='UNKNOWN').reduce((n,x)=>n+x.minutes,0)};
 }

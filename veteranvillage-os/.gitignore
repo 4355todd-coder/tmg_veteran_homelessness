@@ -4,3 +4,4 @@ node_modules/
 *.private.pem
 *.key
 local-db/
+.wo005-runtime/

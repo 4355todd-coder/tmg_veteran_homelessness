@@ -3,13 +3,23 @@
   "version": "1.2.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "test:postgres": "node scripts/postgres-test.mjs",
-    "evidence": "node scripts/evidence.mjs",
-    "verify": "node scripts/verify.mjs"
+    "evidence": "node scripts/wo005-evidence.mjs",
+    "verify": "node scripts/verify.mjs",
+    "test:wo005": "node scripts/wo005-evidence.mjs",
+    "test:wo005:native": "node scripts/wo005-native.mjs"
   },
-  "dependencies": { "canonicalize": "5.1.0", "pg": "8.23.1" },
-  "devDependencies": { "@electric-sql/pglite": "0.5.15" }
+  "dependencies": {
+    "canonicalize": "5.1.0",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.15",
+    "@embedded-postgres/windows-x64": "16.15.0-beta.19"
+  }
 }

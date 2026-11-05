@@ -1,21 +1,21 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { PGlite } from '@electric-sql/pglite';
+import {createOwnerDatabase} from './database-harness.mjs';
 import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
 import { generateKeyPairSync,randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { authFixture,migrate,seed,asUser,asWriter,baselineUrl } from './fixtures.mjs';
+import { authFixture,migrate,seed,asUser,asWriter,baselineUrl,safePayload } from './fixtures.mjs';
 import { makeRecord,verifyRecords } from '../src/ledger.mjs';
 import { appendAuthenticated } from '../src/service.mjs';
 let db, ids;
 const {privateKey,publicKey}=generateKeyPairSync('ed25519');
-before(async()=>{db=new PGlite({extensions:{btree_gist}});await db.exec(authFixture);await migrate(db);ids=await seed(db);console.log('Embedded database:',(await db.query('SELECT version()')).rows[0].version);});
+before(async()=>{db=await createOwnerDatabase();await migrate(db);await db.allowRuntimeRoles();ids=await seed(db);console.log('Owner proof:',JSON.stringify(await db.ownerProof()));console.log('Database:',(await db.query('SELECT version()')).rows[0].version);});
 after(async()=>{await db?.close();});
-test('SQL: all 25 baseline tables/columns have forced RLS and facility indexes',async()=>{
+test('SQL: 25 baseline tables retain RLS; only identity lookup tables have documented FORCE exceptions',async()=>{
  const spec=JSON.parse(await readFile(baselineUrl));
  const rows=(await db.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='vv' AND c.relkind='r'")).rows;
- assert.equal(rows.length,25);
- for(const t of spec.database_schema.tables){const r=rows.find(r=>r.relname===t.name);assert.ok(r.relrowsecurity&&r.relforcerowsecurity,t.name);const cols=(await db.query("SELECT column_name FROM information_schema.columns WHERE table_schema='vv' AND table_name=$1",[t.name])).rows.map(r=>r.column_name);for(const c of t.columns)assert.ok(cols.includes(c.name),t.name+'.'+c.name);assert.ok(cols.includes('facility_id'));}
+ assert.equal(rows.length,26);
+ for(const t of spec.database_schema.tables){const r=rows.find(r=>r.relname===t.name);assert.ok(r.relrowsecurity,t.name);assert.equal(r.relforcerowsecurity,!['staff_users','veterans'].includes(t.name),t.name);const cols=(await db.query("SELECT column_name FROM information_schema.columns WHERE table_schema='vv' AND table_name=$1",[t.name])).rows.map(r=>r.column_name);for(const c of t.columns)assert.ok(cols.includes(c.name),t.name+'.'+c.name);assert.ok(cols.includes('facility_id'));}
 });
 test('SQL: staff and residents cannot read another facility or resident',async()=>{
  for(const [uid,expected]of [[ids.staff1,ids.v1],[ids.staff2,ids.v2],[ids.resident1,ids.v1],[ids.resident2,ids.v2]]){
@@ -69,14 +69,14 @@ test('SQL: database rejects historical bed overlap and conflicting shifts',async
 });
 test('SQL: named housing approver, appeal, consent recorder and immutable consent enforced',async()=>{
  await assert.rejects(asUser(db,ids.staff1,tx=>tx.query("INSERT INTO vv.housing_decisions(facility_id,veteran_id,decision_type,decision,reason,authorized_by,appeal_information)VALUES($1,$2,'EXIT','DENIED','Synthetic',$3,'Appeal')",[ids.f1,ids.v1,ids.aid])),/Named human approver/);
- await asUser(db,ids.staff1,tx=>tx.query("INSERT INTO vv.housing_decisions(facility_id,veteran_id,decision_type,decision,reason,authorized_by,appeal_information)VALUES($1,$2,'EXTENSION','APPROVED','Synthetic',$3,'Contact review office')",[ids.f1,ids.v1,ids.sid1]));
+ await asUser(db,ids.staff1,tx=>tx.query("INSERT INTO vv.housing_decisions(facility_id,veteran_id,decision_type,decision,reason,authorized_by,appeal_information,approved_stay_tier)VALUES($1,$2,'EXTENSION','APPROVED','Synthetic',$3,'Contact review office',90)",[ids.f1,ids.v1,ids.sid1]));
  await asUser(db,ids.staff1,tx=>tx.query("INSERT INTO vv.resident_consents(facility_id,veteran_id,consent_type,policy_version,decision,recorded_by,channel)VALUES($1,$2,'VOICE','1','GRANTED',$3,'ASSISTED')",[ids.f1,ids.v1,ids.sid1]));
  await assert.rejects(db.query("UPDATE vv.resident_consents SET decision='WITHDRAWN'"),/Immutable/);
 });
 const records=[];
 async function append(tx,overrides={}) {
  const head=(await tx.query('SELECT * FROM vv.ledger_head($1)',[ids.f1])).rows[0];
- const row=makeRecord({facility_id:ids.f1,actor_id:ids.sid1,actor_role:'SUPER_ADMIN',key_id:'dev-1',event_category:'TEST',payload:{synthetic:true},sequence_id:head.next_sequence,previous_record_hash:head.previous_hash,...overrides},privateKey);
+ const row=makeRecord({facility_id:ids.f1,actor_id:ids.sid1,actor_role:'SUPER_ADMIN',key_id:'dev-1',event_category:'RECORD_CHANGED',payload:safePayload(ids.v1),sequence_id:head.next_sequence,previous_record_hash:head.previous_hash,...overrides},privateKey);
  await tx.query('SELECT vv.append_ledger($1,$2)',[ids.f1,Buffer.from(row.canonical_payload_base64,'base64')]);return row;
 }
 test('SQL: append authenticates actor, denies foreign facility and retries stale head',async()=>{
@@ -87,7 +87,7 @@ test('SQL: append authenticates actor, denies foreign facility and retries stale
  await assert.rejects(asWriter(db,ids.staff1,tx=>tx.query('SELECT vv.append_ledger($1,$2)',[ids.f1,Buffer.from(records[0].canonical_payload_base64,'base64')])),/Stale chain head/);
 });
 test('SQL: queued concurrent callers preserve one chain in embedded single-session engine',async()=>{
- const more=await Promise.all(Array.from({length:20},(_,i)=>asWriter(db,ids.staff1,tx=>append(tx,{payload:{caller:i}}))));records.push(...more);
+ const more=await Promise.all(Array.from({length:20},(_,i)=>asWriter(db,ids.staff1,tx=>append(tx,{payload:safePayload(randomUUID())}))));records.push(...more);
  const expected={sequence_id:records.at(-1).sequence_id,hash:records.at(-1).current_record_hash};
  assert.equal(verifyRecords(records,new Map([['dev-1',publicKey]]),expected).records,21);
  const stored=(await db.query('SELECT sequence_id::text,current_record_hash,canonical_payload_bytes FROM vv.verifiable_audit_ledger ORDER BY vv.verifiable_audit_ledger.sequence_id')).rows;
@@ -98,7 +98,7 @@ test('SQL: ledger/receipts reject mutations, rollback leaves no sequence gap, am
  await assert.rejects(db.query('DELETE FROM vv.verifiable_audit_ledger WHERE sequence_id=1'),/Immutable/);
  await assert.rejects(asUser(db,ids.staff1,tx=>tx.query('INSERT INTO vv.ledger_archive_receipts(facility_id)VALUES($1)',[ids.f1])),/permission denied/);
  await assert.rejects(asWriter(db,ids.staff1,async tx=>{await append(tx);throw Error('intentional rollback');}),/intentional rollback/);
- const amend=await asWriter(db,ids.staff1,tx=>append(tx,{amends_sequence_id:'1',amendment_reason:'Synthetic correction'}));records.push(amend);assert.equal(amend.sequence_id,'22');
+ const amend=await asWriter(db,ids.staff1,tx=>append(tx,{amends_sequence_id:'1',amendment_reason:'DATA_CORRECTION'}));records.push(amend);assert.equal(amend.sequence_id,'22');
  assert.ok(verifyRecords(records,new Map([['dev-1',publicKey]]),{sequence_id:amend.sequence_id,hash:amend.current_record_hash}).valid);
  const receipt=randomUUID();
  await db.query("INSERT INTO vv.ledger_archive_receipts(facility_id,id,ledger_sequence_from,ledger_sequence_to,merkle_root,object_uri,object_version_id,retention_until,object_lock_mode)VALUES($1,$2,1,22,$3,'s3://synthetic-only/batch','synthetic-version','2033-01-01T00:00Z','COMPLIANCE')",[ids.f1,receipt,'0'.repeat(64)]);
@@ -115,7 +115,7 @@ test('Service: verified mock provider identity is bound to SQL staff and signed 
  const claims={sub:ids.staff1,exp:4102444800,iss:'https://synthetic.supabase.co/auth/v1',role:'authenticated',aal:'aal2'};
  const token='e30.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.c2ln';
  const client={query:(sql,params)=>db.query(sql,params),release(){}};
- const options={pool:{connect:async()=>client},token,supabaseUrl:'https://synthetic.supabase.co',publicKey:'synthetic',privateKey,keyId:'dev-1',event:{facility_id:ids.f1,event_category:'SERVICE_TEST',payload:{synthetic:true}},fetchImpl:async()=>({ok:true,json:async()=>({id:ids.staff1})})};
+ const options={pool:{connect:async()=>client},token,supabaseUrl:'https://synthetic.supabase.co',publicKey:'synthetic',privateKey,keyId:'dev-1',event:{facility_id:ids.f1,event_category:'RECORD_CHANGED',payload:safePayload(ids.v1)},fetchImpl:async()=>({ok:true,json:async()=>({id:ids.staff1})})};
  const row=await appendAuthenticated(options);records.push(row);
  assert.equal(row.sequence_id,'23');assert.ok(verifyRecords(records,new Map([['dev-1',publicKey]]),{sequence_id:row.sequence_id,hash:row.current_record_hash}).valid);
  await assert.rejects(appendAuthenticated({...options,event:{...options.event,actor_id:ids.aid}}),/Untrusted event metadata/);

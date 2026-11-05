@@ -1,0 +1,141 @@
+TAP version 13
+# Regression owner: {"current_user":"vv_owner","session_user":"vv_test_runner","rolsuper":false,"rolbypassrls":false}
+# Regression engine: PostgreSQL 16.15, compiled by Visual C++ build 1944, 64-bit
+# Subtest: C-1/P14: non-superuser no-bypass owner supports real staff/resident RLS without recursion
+ok 1 - C-1/P14: non-superuser no-bypass owner supports real staff/resident RLS without recursion
+  ---
+  duration_ms: 1023.5251
+  type: 'test'
+  ...
+# Subtest: C-2/P3: provider delivery cannot close SOS; human acknowledgment and authenticated resolution required
+ok 2 - C-2/P3: provider delivery cannot close SOS; human acknowledgment and authenticated resolution required
+  ---
+  duration_ms: 73.6429
+  type: 'test'
+  ...
+# Subtest: C-3/P12: three-day stale open clock never reports overnight COVERED
+ok 3 - C-3/P12: three-day stale open clock never reports overnight COVERED
+  ---
+  duration_ms: 4.7646
+  type: 'test'
+  ...
+# Subtest: C-3/P13: overnight unpaid break, valid relief and explicit grace boundary remain correct
+ok 4 - C-3/P13: overnight unpaid break, valid relief and explicit grace boundary remain correct
+  ---
+  duration_ms: 0.7842
+  type: 'test'
+  ...
+# Subtest: H-1/P2: actual clock and breaks cannot be overwritten; independent supervisor correction preserves original
+ok 5 - H-1/P2: actual clock and breaks cannot be overwritten; independent supervisor correction preserves original
+  ---
+  duration_ms: 35.0515
+  type: 'test'
+  ...
+# Subtest: H-2/P1: direct tier/status approval denied; named housing decision alone applies change
+ok 6 - H-2/P1: direct tier/status approval denied; named housing decision alone applies change
+  ---
+  duration_ms: 30.6813
+  type: 'test'
+  ...
+# Subtest: H-3/P10: non-superuser table-owner TRUNCATE rejected for all append-only tables
+ok 7 - H-3/P10: non-superuser table-owner TRUNCATE rejected for all append-only tables
+  ---
+  duration_ms: 34.1082
+  type: 'test'
+  ...
+# Subtest: H-4/P6: service and direct SQL reject immutable personal/free-text payloads; allow IDs/keyed digests
+not ok 8 - H-4/P6: service and direct SQL reject immutable personal/free-text payloads; allow IDs/keyed digests
+  ---
+  duration_ms: 2.9282
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:80:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /privacy policy/. Input:
+    
+    'error: permission denied to set role "vv_writer"'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'permission denied to set role "vv_writer"'
+  stack: |-
+    C:\Users\tms34\OneDrive\Desktop\WEB_HIVE\web-hive\veteranvillage-os\node_modules\pg\lib\client.js:694:17
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/fixtures.mjs:30:5
+    async Object.transaction (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:37:49)
+    async waitForActual (node:assert:646:5)
+    async strict.rejects (node:assert:769:25)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:82:31)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  operator: 'rejects'
+  stack: |-
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:82:31)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: M-1/P7: new ledger append rejects backdated timestamp without altering existing records
+not ok 9 - M-1/P7: new ledger append rejects backdated timestamp without altering existing records
+  ---
+  duration_ms: 4.6337
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:87:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /120 second window/. Input:
+    
+    'error: permission denied to set role "vv_writer"'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'permission denied to set role "vv_writer"'
+  stack: |-
+    C:\Users\tms34\OneDrive\Desktop\WEB_HIVE\web-hive\veteranvillage-os\node_modules\pg\lib\client.js:694:17
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/fixtures.mjs:30:5
+    async Object.transaction (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:37:49)
+    async waitForActual (node:assert:646:5)
+    async strict.rejects (node:assert:769:25)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:87:106)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  operator: 'rejects'
+  stack: |-
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:87:106)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: H-5/P9: complete exported SQL columns bind to signed bytes; any mismatch/omission fails
+not ok 10 - H-5/P9: complete exported SQL columns bind to signed bytes; any mismatch/omission fails
+  ---
+  duration_ms: 2.3262
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:88:1'
+  failureType: 'testCodeFailure'
+  error: 'permission denied to set role "vv_writer"'
+  code: '42501'
+  name: 'error'
+  stack: |-
+    C:\Users\tms34\OneDrive\Desktop\WEB_HIVE\web-hive\veteranvillage-os\node_modules\pg\lib\client.js:694:17
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/fixtures.mjs:30:5
+    async Object.transaction (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:37:49)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:89:14)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 7
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1565.8027

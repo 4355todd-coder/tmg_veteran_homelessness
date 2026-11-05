@@ -2,9 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {accountCoverage} from '../src/coverage.mjs';
 const start='2026-11-04T22:00:00Z',end='2026-11-05T06:00:00Z';
-const options={facilityId:'A',role:'DUTY',start,end};
+const options={facilityId:'A',role:'DUTY',start,end,openShiftGraceMinutes:60};
 const req={facility_id:'A',duty_role_title:'DUTY',effective_from:start,effective_until:end,required_count:1};
-const shift=(extra={})=>({facility_id:'A',duty_role_title:'DUTY',staff_user_id:'S1',clock_in_time:start,clock_out_time:end,breaks:[],...extra});
+const shift=(extra={})=>({id:'shift-1',scheduled_start:start,scheduled_end:end,facility_id:'A',duty_role_title:'DUTY',staff_user_id:'S1',clock_in_time:start,clock_out_time:end,breaks:[],...extra});
 test('Coverage: overnight unpaid and paid breaks affect coverage separately from payroll',()=>{
  const s=shift({breaks:[{started_at:'2026-11-05T00:00Z',ended_at:'2026-11-05T00:30Z',is_paid:false},{started_at:'2026-11-05T02:00Z',ended_at:'2026-11-05T02:15Z',is_paid:true}]});
  const result=accountCoverage({...options,requirements:[req],shifts:[s]});

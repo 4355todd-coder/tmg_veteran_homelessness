@@ -1,5 +1,6 @@
 import { createHash, sign, verify, randomUUID } from 'node:crypto';
 import { canonicalBytes, parseCanonical } from './canonical.mjs';
+import {validateLedgerPayload} from './payload-policy.mjs';
 
 export const GENESIS = '0'.repeat(64);
 export const DOMAIN = Buffer.from('VeteranVillage-OS:ledger:v1\0', 'utf8');
@@ -28,17 +29,23 @@ export function makeRecord(input, privateKey) {
   const signature = sign(null, canonicalBytes(unsigned), privateKey).toString('base64');
   const e = { ...unsigned, signature }; validateEnvelope(e);
   const bytes = canonicalBytes(e);
-  return { sequence_id: e.sequence_id, facility_id: e.facility_id, current_record_hash: chainHash(e.previous_record_hash, bytes), canonical_payload_base64: bytes.toString('base64') };
+  return { ...Object.fromEntries(['sequence_id','facility_id','record_uuid','timestamp_utc','actor_id','actor_role','event_category','target_veteran_id','amends_sequence_id','amendment_reason','previous_record_hash'].map(k=>[k,e[k]])),actor_signature_token:e.signature,current_record_hash: chainHash(e.previous_record_hash, bytes), canonical_payload_base64: bytes.toString('base64') };
 }
 
 // expected checkpoint must come from a separately trusted custodian/anchor, not this bundle.
-export function verifyRecords(records, trustedKeys, expected) {
+export function verifyRecords(records, trustedKeys, expected, {legacy=false}={}) {
   if (!expected || !integer(expected.sequence_id) || !/^[a-f0-9]{64}$/.test(expected.hash)) throw Error('Trusted terminal checkpoint required');
   let previous = GENESIS, sequence = 1n; const seen = new Map(), ids = new Set();
   for (const row of records) {
     const bytes = Buffer.from(row.canonical_payload_base64, 'base64');
     if (bytes.toString('base64') !== row.canonical_payload_base64) throw Error('Invalid base64');
     const e = parseCanonical(bytes); validateEnvelope(e);
+    if(!legacy){
+      for(const key of ['facility_id','sequence_id','record_uuid','timestamp_utc','actor_id','actor_role','event_category','target_veteran_id','amends_sequence_id','amendment_reason','previous_record_hash']){
+        if(!Object.hasOwn(row,key)||row[key]!==e[key])throw Error('Ledger column/envelope mismatch: '+key);
+      }
+      if(row.actor_signature_token!==e.signature)throw Error('Ledger column/envelope mismatch: actor_signature_token');
+    }
     if (e.sequence_id !== String(sequence) || row.sequence_id !== e.sequence_id || e.previous_record_hash !== previous || row.facility_id !== e.facility_id) throw Error('Chain order or facility mismatch');
     if (ids.has(e.record_uuid)) throw Error('Duplicate record UUID'); ids.add(e.record_uuid);
     if (e.amends_sequence_id !== null && seen.get(e.amends_sequence_id) !== e.facility_id) throw Error('Amendment crosses facility or references absent record');
@@ -51,15 +58,17 @@ export function verifyRecords(records, trustedKeys, expected) {
     seen.set(e.sequence_id,e.facility_id); sequence++;
   }
   if (expected.sequence_id !== String(sequence - 1n) || expected.hash !== previous) throw Error('Missing tail or checkpoint mismatch');
-  return { valid: true, records: records.length, terminal_hash: previous, external_anchor_verified: false };
+  return { valid: true, records: records.length, terminal_hash: previous, external_anchor_verified: false,column_binding_verified:!legacy };
 }
 
 // client is a dedicated PostgreSQL connection with an already validated user context.
 // Each conflict retries the entire read/sign/append transaction, producing fresh bytes.
 export async function appendWithRetry(client, input, privateKey, attempts = 8, prepare = async () => ({})) {
+  validateLedgerPayload(input.event_category,input.payload,input.amendment_reason??null);
   for (let retry = 0; retry < attempts; retry++) {
     await client.query('BEGIN');
     try {
+      await client.query("SET LOCAL lock_timeout='2s'");
       const identity = await prepare(client);
       // Function locks globally. Lock first so the signed sequence and prior hash cannot race.
       await client.query('SELECT pg_advisory_xact_lock(878500120)');
@@ -70,7 +79,8 @@ export async function appendWithRetry(client, input, privateKey, attempts = 8, p
       await client.query('COMMIT'); return row;
     } catch (error) {
       await client.query('ROLLBACK');
-      if (!['40001','40P01'].includes(error.code) || retry + 1 === attempts) throw error;
+      const staleSnapshot=error.code==='23505'&&['verifiable_audit_ledger_pkey','ledger_one_successor'].includes(error.constraint);
+      if ((!['40001','40P01'].includes(error.code)&&!staleSnapshot) || retry + 1 === attempts) throw error;
     }
   }
   throw Error('Append retry exhausted');

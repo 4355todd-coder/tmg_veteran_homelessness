@@ -1,0 +1,65 @@
+[
+  {
+    "suite": "test/database.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "exit_code": 1,
+    "tests": 13,
+    "pass": 8,
+    "fail": 5,
+    "skipped": 0,
+    "owner_proof": [
+      "# Owner proof: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false}"
+    ],
+    "cluster_stopped": true
+  },
+  {
+    "suite": "test/security-regressions.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "exit_code": 1,
+    "tests": 10,
+    "pass": 7,
+    "fail": 3,
+    "skipped": 0,
+    "owner_proof": [
+      "# Regression owner: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false}"
+    ],
+    "cluster_stopped": true
+  },
+  {
+    "suite": "test/migrations.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "exit_code": 0,
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "skipped": 0,
+    "owner_proof": [],
+    "cluster_stopped": true
+  },
+  {
+    "suite": "test/role-matrix.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "exit_code": 1,
+    "tests": 1,
+    "pass": 0,
+    "fail": 1,
+    "skipped": 0,
+    "owner_proof": [
+      "# Matrix owner: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false}"
+    ],
+    "cluster_stopped": true
+  },
+  {
+    "suite": "test/native-concurrency.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "exit_code": 1,
+    "tests": 1,
+    "pass": 0,
+    "fail": 1,
+    "skipped": 0,
+    "owner_proof": [
+      "# Concurrency owner: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false}"
+    ],
+    "cluster_stopped": true
+  }
+]

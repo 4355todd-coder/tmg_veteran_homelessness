@@ -1,0 +1,13 @@
+[
+  {
+    "suite": "scripts/wo005-baseline-probes.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "exit_code": 0,
+    "tests": 0,
+    "pass": 0,
+    "fail": 0,
+    "skipped": 0,
+    "owner_proof": [],
+    "cluster_stopped": true
+  }
+]

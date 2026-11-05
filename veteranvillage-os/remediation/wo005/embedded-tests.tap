@@ -1,0 +1,294 @@
+TAP version 13
+# Subtest: Auth contract: provider-verified exact subject and MFA accepted (mock provider)
+ok 1 - Auth contract: provider-verified exact subject and MFA accepted (mock provider)
+  ---
+  duration_ms: 3.6438
+  type: 'test'
+  ...
+# Subtest: Auth contract: rejected, expired, wrong subject/issuer and non-MFA sessions denied
+ok 2 - Auth contract: rejected, expired, wrong subject/issuer and non-MFA sessions denied
+  ---
+  duration_ms: 4.1028
+  type: 'test'
+  ...
+# Subtest: Clock history → overnight coverage: ordered break start/end produce 30-minute uncovered interval
+ok 3 - Clock history → overnight coverage: ordered break start/end produce 30-minute uncovered interval
+  ---
+  duration_ms: 4.7384
+  type: 'test'
+  ...
+# Subtest: Clock history: supervisor correction changes projection while original event remains intact
+ok 4 - Clock history: supervisor correction changes projection while original event remains intact
+  ---
+  duration_ms: 2.8909
+  type: 'test'
+  ...
+# Subtest: Clock history: duplicate, unbalanced, self-corrected and timezone-less events fail closed
+ok 5 - Clock history: duplicate, unbalanced, self-corrected and timezone-less events fail closed
+  ---
+  duration_ms: 0.8431
+  type: 'test'
+  ...
+# Subtest: Coverage: overnight unpaid and paid breaks affect coverage separately from payroll
+ok 6 - Coverage: overnight unpaid and paid breaks affect coverage separately from payroll
+  ---
+  duration_ms: 4.4174
+  type: 'test'
+  ...
+# Subtest: Coverage: overlapping breaks union, clip to shift and deduplicate same employee
+ok 7 - Coverage: overlapping breaks union, clip to shift and deduplicate same employee
+  ---
+  duration_ms: 1.6264
+  type: 'test'
+  ...
+# Subtest: Coverage: replacement staff cover break; roster without clock-in and other facility do not count
+ok 8 - Coverage: replacement staff cover break; roster without clock-in and other facility do not count
+  ---
+  duration_ms: 0.5362
+  type: 'test'
+  ...
+# Subtest: Coverage: unconfigured intervals UNKNOWN, explicit zero covered, conflicting requirements rejected
+ok 9 - Coverage: unconfigured intervals UNKNOWN, explicit zero covered, conflicting requirements rejected
+  ---
+  duration_ms: 0.8974
+  type: 'test'
+  ...
+# Subtest: Coverage: DST fall-back is elapsed UTC time, not wall clock subtraction
+ok 10 - Coverage: DST fall-back is elapsed UTC time, not wall clock subtraction
+  ---
+  duration_ms: 0.335
+  type: 'test'
+  ...
+# Subtest: Coverage: open shift and open break clipped to observation end; invalid input rejected
+ok 11 - Coverage: open shift and open break clipped to observation end; invalid input rejected
+  ---
+  duration_ms: 0.4323
+  type: 'test'
+  ...
+# Subtest: Coverage: future open shifts, breaks and requirements do not corrupt a historical window
+ok 12 - Coverage: future open shifts, breaks and requirements do not corrupt a historical window
+  ---
+  duration_ms: 0.3101
+  type: 'test'
+  ...
+# Owner proof: {"current_user":"vv_owner","session_user":"postgres","rolsuper":false,"rolbypassrls":false,"database_owner":"vv_owner"}
+# Database: PostgreSQL 18.6 (PGlite 0.5.15) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit
+# Subtest: SQL: 25 baseline tables retain RLS; only identity lookup tables have documented FORCE exceptions
+ok 13 - SQL: 25 baseline tables retain RLS; only identity lookup tables have documented FORCE exceptions
+  ---
+  duration_ms: 3943.7778
+  type: 'test'
+  ...
+# Subtest: SQL: staff and residents cannot read another facility or resident
+ok 14 - SQL: staff and residents cannot read another facility or resident
+  ---
+  duration_ms: 35.5981
+  type: 'test'
+  ...
+# Subtest: SQL: staff MFA, active membership and active staff identity are enforced
+ok 15 - SQL: staff MFA, active membership and active staff identity are enforced
+  ---
+  duration_ms: 16.9328
+  type: 'test'
+  ...
+# Subtest: SQL: anonymous, role escalation, direct ledger inserts and destructive grants denied
+ok 16 - SQL: anonymous, role escalation, direct ledger inserts and destructive grants denied
+  ---
+  duration_ms: 26.1516
+  type: 'test'
+  ...
+# Subtest: SQL: cross-facility insert, foreign keys and facility reassignment denied
+ok 17 - SQL: cross-facility insert, foreign keys and facility reassignment denied
+  ---
+  duration_ms: 16.1605
+  type: 'test'
+  ...
+# Subtest: SQL: staff cannot inspect confidential complaints; subject auditor is excluded
+ok 18 - SQL: staff cannot inspect confidential complaints; subject auditor is excluded
+  ---
+  duration_ms: 21.0774
+  type: 'test'
+  ...
+# Subtest: SQL: database rejects historical bed overlap and conflicting shifts
+ok 19 - SQL: database rejects historical bed overlap and conflicting shifts
+  ---
+  duration_ms: 17.3626
+  type: 'test'
+  ...
+# Subtest: SQL: named housing approver, appeal, consent recorder and immutable consent enforced
+ok 20 - SQL: named housing approver, appeal, consent recorder and immutable consent enforced
+  ---
+  duration_ms: 20.0135
+  type: 'test'
+  ...
+# Subtest: SQL: append authenticates actor, denies foreign facility and retries stale head
+ok 21 - SQL: append authenticates actor, denies foreign facility and retries stale head
+  ---
+  duration_ms: 74.5906
+  type: 'test'
+  ...
+# Subtest: SQL: queued concurrent callers preserve one chain in embedded single-session engine
+ok 22 - SQL: queued concurrent callers preserve one chain in embedded single-session engine
+  ---
+  duration_ms: 167.0816
+  type: 'test'
+  ...
+# Subtest: SQL: ledger/receipts reject mutations, rollback leaves no sequence gap, amendment appends
+ok 23 - SQL: ledger/receipts reject mutations, rollback leaves no sequence gap, amendment appends
+  ---
+  duration_ms: 33.5474
+  type: 'test'
+  ...
+# Subtest: SQL: driver and auditor cannot perform case-manager writes or inspect unrelated resident profiles
+ok 24 - SQL: driver and auditor cannot perform case-manager writes or inspect unrelated resident profiles
+  ---
+  duration_ms: 12.3603
+  type: 'test'
+  ...
+# Subtest: Service: verified mock provider identity is bound to SQL staff and signed append
+ok 25 - Service: verified mock provider identity is bound to SQL staff and signed append
+  ---
+  duration_ms: 27.4081
+  type: 'test'
+  ...
+# Subtest: RFC8785: number serialization, escapes, sorting and recursive objects
+ok 26 - RFC8785: number serialization, escapes, sorting and recursive objects
+  ---
+  duration_ms: 3.0244
+  type: 'test'
+  ...
+# Subtest: RFC8785: UTF-16 key ordering, no Unicode normalization
+ok 27 - RFC8785: UTF-16 key ordering, no Unicode normalization
+  ---
+  duration_ms: 2.7831
+  type: 'test'
+  ...
+# Subtest: RFC8785: reject duplicate keys, invalid Unicode, nonfinite and non-JSON values
+ok 28 - RFC8785: reject duplicate keys, invalid Unicode, nonfinite and non-JSON values
+  ---
+  duration_ms: 1.5129
+  type: 'test'
+  ...
+# Subtest: Signed ledger: independent verification and distinct correction preserve original
+ok 29 - Signed ledger: independent verification and distinct correction preserve original
+  ---
+  duration_ms: 8.0777
+  type: 'test'
+  ...
+# Subtest: Signed ledger: detect payload tamper even when attacker recomputes chain hash
+ok 30 - Signed ledger: detect payload tamper even when attacker recomputes chain hash
+  ---
+  duration_ms: 1.0515
+  type: 'test'
+  ...
+# Subtest: Signed ledger: detect wrong key, sequence gaps, swapped rows, facility changes and tail truncation
+ok 31 - Signed ledger: detect wrong key, sequence gaps, swapped rows, facility changes and tail truncation
+  ---
+  duration_ms: 3.4546
+  type: 'test'
+  ...
+# Subtest: Merkle: all odd/even batch proofs verify and modified sibling fails
+ok 32 - Merkle: all odd/even batch proofs verify and modified sibling fails
+  ---
+  duration_ms: 12.4371
+  type: 'test'
+  ...
+# Subtest: Archive: missing receipts and metadata without external/TSA verification fail closed
+ok 33 - Archive: missing receipts and metadata without external/TSA verification fail closed
+  ---
+  duration_ms: 0.8802
+  type: 'test'
+  ...
+# Migration owner: {"current_user":"vv_owner","session_user":"postgres","rolsuper":false,"rolbypassrls":false,"database_owner":"vv_owner"}
+# Subtest: Migration runner: atomic clean apply, checksum reapplication and modified-history rejection
+ok 34 - Migration runner: atomic clean apply, checksum reapplication and modified-history rejection
+  ---
+  duration_ms: 3053.4259
+  type: 'test'
+  ...
+# Subtest: Native: 32 writers × three isolation levels plus bounded hostile advisory-lock contention
+ok 35 - Native: 32 writers × three isolation levels plus bounded hostile advisory-lock contention # SKIP
+  ---
+  duration_ms: 1.0307
+  type: 'test'
+  ...
+# Matrix owner: {"current_user":"vv_owner","session_user":"postgres","rolsuper":false,"rolbypassrls":false,"database_owner":"vv_owner"}
+# Matrix engine: PostgreSQL 18.6 (PGlite 0.5.15) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit
+# Matrix executed: 900 operation checks across 25 tables and 9 principals; local SELECT adds positive/negative expectations.
+# Subtest: Role matrix: 25 tables × 9 principals; positive/negative reads and cross-facility INSERT/UPDATE/DELETE
+ok 36 - Role matrix: 25 tables × 9 principals; positive/negative reads and cross-facility INSERT/UPDATE/DELETE
+  ---
+  duration_ms: 5098.2548
+  type: 'test'
+  ...
+# Regression owner: {"current_user":"vv_owner","session_user":"postgres","rolsuper":false,"rolbypassrls":false,"database_owner":"vv_owner"}
+# Regression engine: PostgreSQL 18.6 (PGlite 0.5.15) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit
+# Subtest: C-1/P14: non-superuser no-bypass owner supports real staff/resident RLS without recursion
+ok 37 - C-1/P14: non-superuser no-bypass owner supports real staff/resident RLS without recursion
+  ---
+  duration_ms: 2839.146
+  type: 'test'
+  ...
+# Subtest: C-2/P3: provider delivery cannot close SOS; human acknowledgment and authenticated resolution required
+ok 38 - C-2/P3: provider delivery cannot close SOS; human acknowledgment and authenticated resolution required
+  ---
+  duration_ms: 71.5505
+  type: 'test'
+  ...
+# Subtest: C-3/P12: three-day stale open clock never reports overnight COVERED
+ok 39 - C-3/P12: three-day stale open clock never reports overnight COVERED
+  ---
+  duration_ms: 5.8718
+  type: 'test'
+  ...
+# Subtest: C-3/P13: overnight unpaid break, valid relief and explicit grace boundary remain correct
+ok 40 - C-3/P13: overnight unpaid break, valid relief and explicit grace boundary remain correct
+  ---
+  duration_ms: 1.3755
+  type: 'test'
+  ...
+# Subtest: H-1/P2: actual clock and breaks cannot be overwritten; independent supervisor correction preserves original
+ok 41 - H-1/P2: actual clock and breaks cannot be overwritten; independent supervisor correction preserves original
+  ---
+  duration_ms: 49.2886
+  type: 'test'
+  ...
+# Subtest: H-2/P1: direct tier/status approval denied; named housing decision alone applies change
+ok 42 - H-2/P1: direct tier/status approval denied; named housing decision alone applies change
+  ---
+  duration_ms: 15.9256
+  type: 'test'
+  ...
+# Subtest: H-3/P10: non-superuser table-owner TRUNCATE rejected for all append-only tables
+ok 43 - H-3/P10: non-superuser table-owner TRUNCATE rejected for all append-only tables
+  ---
+  duration_ms: 26.1003
+  type: 'test'
+  ...
+# Subtest: H-4/P6: service and direct SQL reject immutable personal/free-text payloads; allow IDs/keyed digests
+ok 44 - H-4/P6: service and direct SQL reject immutable personal/free-text payloads; allow IDs/keyed digests
+  ---
+  duration_ms: 65.5887
+  type: 'test'
+  ...
+# Subtest: M-1/P7: new ledger append rejects backdated timestamp without altering existing records
+ok 45 - M-1/P7: new ledger append rejects backdated timestamp without altering existing records
+  ---
+  duration_ms: 5.532
+  type: 'test'
+  ...
+# Subtest: H-5/P9: complete exported SQL columns bind to signed bytes; any mismatch/omission fails
+ok 46 - H-5/P9: complete exported SQL columns bind to signed bytes; any mismatch/omission fails
+  ---
+  duration_ms: 46.727
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 18559.4388

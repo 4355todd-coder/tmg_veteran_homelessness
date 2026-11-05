@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {sha256} from '../src/ledger.mjs';
 import {devPool} from './dev-db.mjs';
 import {pathToFileURL} from 'node:url';
-export const migrationNames=['001_schema.sql','002_ledger.sql','003_exclusion.sql'];
+export const migrationNames=['001_schema.sql','002_ledger.sql','003_exclusion.sql','004_security_fixes.sql'];
 export async function applyMigrations(client){
  await client.query('BEGIN');
  try{

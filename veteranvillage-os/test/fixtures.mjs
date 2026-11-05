@@ -12,7 +12,7 @@ GRANT USAGE ON SCHEMA auth TO authenticated,anon;
 GRANT EXECUTE ON FUNCTION auth.uid(),auth.jwt() TO authenticated,anon;
 `;
 export async function migrate(db) {
-  for(const name of ['001_schema.sql','002_ledger.sql','003_exclusion.sql'])await db.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  for(const name of ['001_schema.sql','002_ledger.sql','003_exclusion.sql','004_security_fixes.sql'])await db.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
 }
 export async function seed(db) {
   const f1=randomUUID(),f2=randomUUID(),staff1=randomUUID(),staff2=randomUUID(),resident1=randomUUID(),resident2=randomUUID(),v1=randomUUID(),v2=randomUUID(),sid1=randomUUID(),sid2=randomUUID(),auditor=randomUUID(),aid=randomUUID();
@@ -25,7 +25,7 @@ export async function seed(db) {
   return ids;
 }
 export async function asUser(db,subject,fn,aal='aal2',role='authenticated') {
-  if(!['authenticated','anon','vv_writer'].includes(role))throw Error('Invalid fixture role');
+  if(!['authenticated','anon','vv_writer','vv_custodian'].includes(role))throw Error('Invalid fixture role');
   return db.transaction(async tx=>{
     await tx.exec('SET LOCAL ROLE '+role);
     await tx.query("SELECT set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:subject,aal,role})]);
@@ -33,3 +33,5 @@ export async function asUser(db,subject,fn,aal='aal2',role='authenticated') {
   });
 }
 export const asWriter=(db,subject,fn)=>asUser(db,subject,fn,'aal2','vv_writer');
+
+export const safePayload=(recordId)=>({record_id:recordId,fields:['status'],field_hmacs:{status:'a'.repeat(64)}});
