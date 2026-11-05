@@ -1,0 +1,19 @@
+TAP version 13
+# Matrix owner: {"current_user":"vv_owner","session_user":"vv_test_runner","rolsuper":false,"rolbypassrls":false,"database_owner":"vv_owner"}
+# Matrix engine: PostgreSQL 16.15, compiled by Visual C++ build 1944, 64-bit
+# Matrix executed: 900 operation checks across 25 tables and 9 principals; local SELECT adds positive/negative expectations.
+# Subtest: Role matrix: 25 baseline tables and staff_clock_events across nine principals
+ok 1 - Role matrix: 25 baseline tables and staff_clock_events across nine principals
+  ---
+  duration_ms: 6334.8788
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7039.6195

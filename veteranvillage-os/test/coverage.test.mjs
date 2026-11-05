@@ -27,7 +27,42 @@ test('Coverage: unconfigured intervals UNKNOWN, explicit zero covered, conflicti
  const r=accountCoverage({...options,requirements:[{...req,effective_from:'2026-11-05T00:00Z'}]});assert.equal(r.unknown_minutes,120);assert.equal(r.gap_minutes,360);
 });
 test('Coverage: DST fall-back is elapsed UTC time, not wall clock subtraction',()=>{
- const r=accountCoverage({...options,start:'2026-11-01T00:00:00-04:00',end:'2026-11-01T04:00:00-05:00',shifts:[shift({clock_in_time:'2026-11-01T00:00:00-04:00',clock_out_time:'2026-11-01T04:00:00-05:00'})]});assert.equal(r.paid_minutes.S1,300);
+ const start='2026-11-01T00:00:00-04:00',end='2026-11-01T04:00:00-05:00';
+ const r=accountCoverage({...options,start,end,shifts:[shift({scheduled_start:start,scheduled_end:end,clock_in_time:start,clock_out_time:end})]});
+ assert.equal(r.paid_minutes.S1,300);
+ assert.equal(r.available_minutes.S1,300);
+});
+
+test('N2: a days-late clock-out cannot turn an intervening night into covered time', () => {
+ const old = shift({
+  scheduled_start:'2026-11-01T22:00Z', scheduled_end:'2026-11-02T06:00Z',
+  clock_in_time:'2026-11-01T22:00Z', clock_out_time:null,
+ });
+ const evaluate = s => accountCoverage({...options, requirements:[req], shifts:[s]});
+ const closed = evaluate({...old, clock_out_time:'2026-11-05T08:00Z'});
+ assert.deepEqual(closed.intervals, evaluate(old).intervals);
+ assert.equal(closed.unknown_minutes, 480);
+ assert.equal(closed.available_minutes.S1, 0);
+});
+
+test('N2: a late endpoint leaves uncertainty until clock-out and permits independent coverage', () => {
+ const late = shift({scheduled_end:'2026-11-05T01:00Z', clock_out_time:'2026-11-05T04:00Z'});
+ const result = accountCoverage({...options, requirements:[req], shifts:[late]});
+ assert.deepEqual(result.intervals.map(i => [i.status, i.minutes]), [
+  ['COVERED', 240], ['UNKNOWN', 120], ['GAP', 120],
+ ]);
+ assert.equal(result.available_minutes.S1, 240);
+ assert.equal(result.paid_minutes.S1, 360);
+ const replacement = shift({staff_user_id:'S2', clock_in_time:'2026-11-05T02:00Z'});
+ const staffed = accountCoverage({...options, requirements:[req], shifts:[late, replacement]});
+ assert.ok(staffed.intervals.every(i => i.status === 'COVERED'));
+});
+
+test('N2: a clock-out cannot validate an old clock-in against a relabeled schedule', () => {
+ const stale = shift({clock_in_time:'2026-11-01T22:00Z', clock_out_time:end});
+ const result = accountCoverage({...options, requirements:[req], shifts:[stale]});
+ assert.equal(result.unknown_minutes, 480);
+ assert.equal(result.available_minutes.S1, 0);
 });
 test('Coverage: open shift and open break clipped to observation end; invalid input rejected',()=>{
  const r=accountCoverage({...options,requirements:[req],shifts:[shift({clock_out_time:null,breaks:[{started_at:'2026-11-05T05:00Z',ended_at:null,is_paid:false}]})]});assert.equal(r.paid_minutes.S1,420);assert.equal(r.gap_minutes,60);

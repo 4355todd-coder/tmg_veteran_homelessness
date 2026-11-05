@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: RFC8785: number serialization, escapes, sorting and recursive objects
+ok 1 - RFC8785: number serialization, escapes, sorting and recursive objects
+  ---
+  duration_ms: 6.8163
+  type: 'test'
+  ...
+# Subtest: RFC8785: UTF-16 key ordering, no Unicode normalization
+ok 2 - RFC8785: UTF-16 key ordering, no Unicode normalization
+  ---
+  duration_ms: 2.7183
+  type: 'test'
+  ...
+# Subtest: RFC8785: reject duplicate keys, invalid Unicode, nonfinite and non-JSON values
+ok 3 - RFC8785: reject duplicate keys, invalid Unicode, nonfinite and non-JSON values
+  ---
+  duration_ms: 1.8813
+  type: 'test'
+  ...
+# Subtest: Signed ledger: independent verification and distinct correction preserve original
+ok 4 - Signed ledger: independent verification and distinct correction preserve original
+  ---
+  duration_ms: 13.0006
+  type: 'test'
+  ...
+# Subtest: Signed ledger: detect payload tamper even when attacker recomputes chain hash
+ok 5 - Signed ledger: detect payload tamper even when attacker recomputes chain hash
+  ---
+  duration_ms: 3.9374
+  type: 'test'
+  ...
+# Subtest: Signed ledger: detect wrong key, sequence gaps, swapped rows, facility changes and tail truncation
+ok 6 - Signed ledger: detect wrong key, sequence gaps, swapped rows, facility changes and tail truncation
+  ---
+  duration_ms: 8.7262
+  type: 'test'
+  ...
+# Subtest: Merkle: all odd/even batch proofs verify and modified sibling fails
+ok 7 - Merkle: all odd/even batch proofs verify and modified sibling fails
+  ---
+  duration_ms: 20.2668
+  type: 'test'
+  ...
+# Subtest: Archive: missing receipts and metadata without external/TSA verification fail closed
+ok 8 - Archive: missing receipts and metadata without external/TSA verification fail closed
+  ---
+  duration_ms: 1.3614
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 190.8153

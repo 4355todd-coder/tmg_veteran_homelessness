@@ -1,0 +1,174 @@
+{
+  "engine": "PostgreSQL 18.6 / PGlite 0.5.15, NodeFS disposable disk backing, 8MB shared buffers",
+  "node": "v24.15.0",
+  "execution": "Each file runs sequentially as node --max-old-space-size=512 --wasm-num-compilation-tasks=1 --liftoff-only --test-isolation=none --test --test-timeout=60000 --test-concurrency=1 --test-reporter=tap <file>",
+  "migration_005_sha256": "c68e79884318ecddbcc2802f69f8cda503ed2f04b1f3c4269dcf8462ae77c6b7",
+  "exit_code": 0,
+  "tests": 63,
+  "pass": 59,
+  "fail": 0,
+  "skipped": 4,
+  "cancelled": 0,
+  "skip_note": "Native-only ledger and clock race tests skip in the embedded run and execute in the separate native report.",
+  "suites": [
+    {
+      "file": "test/auth.test.mjs",
+      "status": "PASS",
+      "exit_code": 0,
+      "error": null,
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "owner_proofs": []
+    },
+    {
+      "file": "test/clock-events.test.mjs",
+      "status": "PASS",
+      "exit_code": 0,
+      "error": null,
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "owner_proofs": []
+    },
+    {
+      "file": "test/clock-integrity.test.mjs",
+      "status": "PASS",
+      "exit_code": 0,
+      "error": null,
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "owner_proofs": [
+        "Clock integrity owner: {\"current_user\":\"vv_owner\",\"session_user\":\"postgres\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+      ]
+    },
+    {
+      "file": "test/clock-upgrade.test.mjs",
+      "status": "PASS",
+      "exit_code": 0,
+      "error": null,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "owner_proofs": [
+        "Upgrade owner: {\"current_user\":\"vv_owner\",\"session_user\":\"postgres\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+      ]
+    },
+    {
+      "file": "test/coverage.test.mjs",
+      "status": "PASS",
+      "exit_code": 0,
+      "error": null,
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "owner_proofs": []
+    },
+    {
+      "file": "test/database.test.mjs",
+      "status": "PASS",
+      "exit_code": 0,
+      "error": null,
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "owner_proofs": [
+        "Owner proof: {\"current_user\":\"vv_owner\",\"session_user\":\"postgres\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+      ]
+    },
+    {
+      "file": "test/ledger.test.mjs",
+      "status": "PASS",
+      "exit_code": 0,
+      "error": null,
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "owner_proofs": []
+    },
+    {
+      "file": "test/migrations.test.mjs",
+      "status": "PASS",
+      "exit_code": 0,
+      "error": null,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "owner_proofs": [
+        "Migration owner: {\"current_user\":\"vv_owner\",\"session_user\":\"postgres\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+      ]
+    },
+    {
+      "file": "test/native-clock-races.test.mjs",
+      "status": "SKIPPED_NATIVE_ONLY",
+      "exit_code": 0,
+      "error": null,
+      "tests": 3,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 3,
+      "cancelled": 0,
+      "owner_proofs": []
+    },
+    {
+      "file": "test/native-concurrency.test.mjs",
+      "status": "SKIPPED_NATIVE_ONLY",
+      "exit_code": 0,
+      "error": null,
+      "tests": 1,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "cancelled": 0,
+      "owner_proofs": []
+    },
+    {
+      "file": "test/role-matrix.test.mjs",
+      "status": "PASS",
+      "exit_code": 0,
+      "error": null,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "owner_proofs": [
+        "Matrix owner: {\"current_user\":\"vv_owner\",\"session_user\":\"postgres\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+      ]
+    },
+    {
+      "file": "test/security-regressions.test.mjs",
+      "status": "PASS",
+      "exit_code": 0,
+      "error": null,
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "owner_proofs": [
+        "Regression owner: {\"current_user\":\"vv_owner\",\"session_user\":\"postgres\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+      ]
+    }
+  ],
+  "status": "PASS",
+  "blocked_database_tests": 0,
+  "note": "Raw failures and process exit codes are retained; initialization-blocked cases and skips are never counted as passes."
+}

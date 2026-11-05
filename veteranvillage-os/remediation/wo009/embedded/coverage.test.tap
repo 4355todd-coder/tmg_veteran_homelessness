@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: Coverage: overnight unpaid and paid breaks affect coverage separately from payroll
+ok 1 - Coverage: overnight unpaid and paid breaks affect coverage separately from payroll
+  ---
+  duration_ms: 4.754
+  type: 'test'
+  ...
+# Subtest: Coverage: overlapping breaks union, clip to shift and deduplicate same employee
+ok 2 - Coverage: overlapping breaks union, clip to shift and deduplicate same employee
+  ---
+  duration_ms: 0.9402
+  type: 'test'
+  ...
+# Subtest: Coverage: replacement staff cover break; roster without clock-in and other facility do not count
+ok 3 - Coverage: replacement staff cover break; roster without clock-in and other facility do not count
+  ---
+  duration_ms: 0.6874
+  type: 'test'
+  ...
+# Subtest: Coverage: unconfigured intervals UNKNOWN, explicit zero covered, conflicting requirements rejected
+ok 4 - Coverage: unconfigured intervals UNKNOWN, explicit zero covered, conflicting requirements rejected
+  ---
+  duration_ms: 1.3099
+  type: 'test'
+  ...
+# Subtest: Coverage: DST fall-back is elapsed UTC time, not wall clock subtraction
+ok 5 - Coverage: DST fall-back is elapsed UTC time, not wall clock subtraction
+  ---
+  duration_ms: 1.2172
+  type: 'test'
+  ...
+# Subtest: N2: a days-late clock-out cannot turn an intervening night into covered time
+ok 6 - N2: a days-late clock-out cannot turn an intervening night into covered time
+  ---
+  duration_ms: 2.8557
+  type: 'test'
+  ...
+# Subtest: N2: a late endpoint leaves uncertainty until clock-out and permits independent coverage
+ok 7 - N2: a late endpoint leaves uncertainty until clock-out and permits independent coverage
+  ---
+  duration_ms: 0.7987
+  type: 'test'
+  ...
+# Subtest: N2: a clock-out cannot validate an old clock-in against a relabeled schedule
+ok 8 - N2: a clock-out cannot validate an old clock-in against a relabeled schedule
+  ---
+  duration_ms: 1.5759
+  type: 'test'
+  ...
+# Subtest: Coverage: open shift and open break clipped to observation end; invalid input rejected
+ok 9 - Coverage: open shift and open break clipped to observation end; invalid input rejected
+  ---
+  duration_ms: 0.9118
+  type: 'test'
+  ...
+# Subtest: Coverage: future open shifts, breaks and requirements do not corrupt a historical window
+ok 10 - Coverage: future open shifts, breaks and requirements do not corrupt a historical window
+  ---
+  duration_ms: 0.6483
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66.062

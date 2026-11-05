@@ -8,7 +8,7 @@ import{makeRecord}from'../src/ledger.mjs';
 // Actual row behavior over every baseline table, not a policy-text-only check.
 const reads={locations:['SUPER_ADMIN','DUTY_OFFICER','MAINTENANCE','AUDITOR'],staff_users:['SUPER_ADMIN','AUDITOR'],veterans:['SUPER_ADMIN','CASE_MANAGER','AUDITOR'],bed_assignments:['SUPER_ADMIN','CASE_MANAGER','DUTY_OFFICER','AUDITOR'],resident_consents:['SUPER_ADMIN','CASE_MANAGER','AUDITOR'],staff_shifts:['SUPER_ADMIN','DUTY_OFFICER','AUDITOR'],staff_breaks:['SUPER_ADMIN','DUTY_OFFICER','AUDITOR'],coverage_requirements:['SUPER_ADMIN','AUDITOR'],coverage_gap_events:['SUPER_ADMIN','DUTY_OFFICER','AUDITOR'],presence_logs:['SUPER_ADMIN','CASE_MANAGER','DUTY_OFFICER','AUDITOR'],nightly_checks:['SUPER_ADMIN','CASE_MANAGER','DUTY_OFFICER','AUDITOR'],meal_logs:['SUPER_ADMIN','CASE_MANAGER','DUTY_OFFICER','AUDITOR'],emergency_alerts:['SUPER_ADMIN','DUTY_OFFICER','AUDITOR'],emergency_dispatch_attempts:['SUPER_ADMIN','DUTY_OFFICER','AUDITOR'],emergency_acknowledgments:['SUPER_ADMIN','DUTY_OFFICER','AUDITOR'],housing_stabilization_goals:['SUPER_ADMIN','CASE_MANAGER','HOUSING_SPECIALIST','AUDITOR'],housing_barrier_actions:['SUPER_ADMIN','CASE_MANAGER','HOUSING_SPECIALIST','AUDITOR'],housing_decisions:['SUPER_ADMIN','CASE_MANAGER','HOUSING_SPECIALIST','AUDITOR'],transport_requests:['SUPER_ADMIN','CASE_MANAGER','DRIVER','AUDITOR'],resident_admin_tasks:['SUPER_ADMIN','CASE_MANAGER','AUDITOR'],agency_events:['SUPER_ADMIN','CASE_MANAGER','DUTY_OFFICER','DRIVER','HOUSING_SPECIALIST','MAINTENANCE','AUDITOR','RESIDENT'],feedback_tickets:['AUDITOR'],verifiable_audit_ledger:['SUPER_ADMIN','AUDITOR'],ledger_archive_receipts:['SUPER_ADMIN','AUDITOR'],audit_export_jobs:['SUPER_ADMIN','AUDITOR']};
 const residentReads=new Set(['veterans','bed_assignments','resident_consents','presence_logs','nightly_checks','meal_logs','emergency_alerts','housing_stabilization_goals','housing_decisions','transport_requests','resident_admin_tasks','agency_events','feedback_tickets']);
-test('Role matrix: 25 tables × 9 principals; positive/negative reads and cross-facility INSERT/UPDATE/DELETE',async()=>{
+test('Role matrix: 25 baseline tables and staff_clock_events across nine principals',async()=>{
  const db=await createOwnerDatabase();let checks=0;
  try{
   await migrate(db);await db.allowRuntimeRoles();const ids=await seed(db),spec=JSON.parse(await readFile(baselineUrl)),keys=generateKeyPairSync('ed25519');
@@ -51,7 +51,7 @@ test('Role matrix: 25 tables × 9 principals; positive/negative reads and cross-
    fixtures.push(rows);
   }
   const principals=[{role:'SUPER_ADMIN',uid:ids.staff1},{role:'AUDITOR',uid:ids.auditor},{role:'RESIDENT',uid:ids.resident1},{role:'ANON',uid:null}];
-  for(const role of ['CASE_MANAGER','DUTY_OFFICER','DRIVER','HOUSING_SPECIALIST','MAINTENANCE']){const uid=randomUUID(),sid=randomUUID();await db.query('INSERT INTO auth.users VALUES($1)',[uid]);await db.query("INSERT INTO vv.staff_users(facility_id,id,auth_user_id,full_name,email,role)VALUES($1,$2,$3,'Synthetic Matrix',$4,$5)",[ids.f1,sid,uid,uid+'@example.invalid',role]);await db.query('INSERT INTO vv_private.memberships(facility_id,auth_user_id,role)VALUES($1,$2,$3)',[ids.f1,uid,role]);principals.push({role,uid});}
+  for(const role of ['CASE_MANAGER','DUTY_OFFICER','DRIVER','HOUSING_SPECIALIST','MAINTENANCE']){const uid=randomUUID(),sid=randomUUID();await db.query('INSERT INTO auth.users VALUES($1)',[uid]);await db.query("INSERT INTO vv.staff_users(facility_id,id,auth_user_id,full_name,email,role)VALUES($1,$2,$3,'Synthetic Matrix',$4,$5)",[ids.f1,sid,uid,uid+'@example.invalid',role]);await db.query('INSERT INTO vv_private.memberships(facility_id,auth_user_id,role)VALUES($1,$2,$3)',[ids.f1,uid,role]);principals.push({role,uid,sid});}
   for(const principal of principals)for(const t of spec.database_schema.tables){
    const pk=t.name==='verifiable_audit_ledger'?'sequence_id':'id',other=fixtures[1][t.name],own=fixtures[0][t.name],anon=principal.role==='ANON';
    const user=fn=>asUser(db,principal.uid,fn,'aal2',anon?'anon':'authenticated');
@@ -68,5 +68,49 @@ test('Role matrix: 25 tables × 9 principals; positive/negative reads and cross-
    await assert.rejects(user(tx=>tx.query('INSERT INTO vv.'+t.name+'('+cols.join(',')+')VALUES('+cols.map((_,i)=>'$'+(i+1)).join(',')+')',params)),e=>['42501','P0002'].includes(e.code),principal.role+'/'+t.name+' foreign insert');checks++;
   }
   assert.equal(checks,900);console.log('Matrix executed:',checks,'operation checks across 25 tables and 9 principals; local SELECT adds positive/negative expectations.');
+
+  const clock = (tx, facility, shift, staff, actor, type) => tx.query(
+   `INSERT INTO vv.staff_clock_events
+    (facility_id,shift_id,staff_user_id,recorded_by,event_type,effective_at)
+    VALUES ($1,$2,$3,$4,$5,clock_timestamp()) RETURNING id`,
+   [facility,shift,staff,actor,type],
+  );
+  const localShift = fixtures[0].staff_shifts.id;
+  const foreignShift = fixtures[1].staff_shifts.id;
+  const local = await asUser(db,ids.staff1,tx=>clock(tx,ids.f1,localShift,ids.sid1,ids.sid1,'CLOCK_IN'));
+  await asUser(db,ids.staff2,tx=>clock(tx,ids.f2,foreignShift,ids.sid2,ids.sid2,'CLOCK_IN'));
+  const localEvent = local.rows[0].id;
+  const readers = new Set(['SUPER_ADMIN','DUTY_OFFICER','AUDITOR']);
+  for (const {role,uid} of principals) {
+   const user = fn => asUser(db,uid,fn,'aal2',role==='ANON'?'anon':'authenticated');
+   if (role === 'ANON') {
+    await assert.rejects(user(tx=>tx.query('SELECT id FROM vv.staff_clock_events')),/permission denied/);
+   } else {
+    const foreign = await user(tx=>tx.query('SELECT id FROM vv.staff_clock_events WHERE facility_id=$1',[ids.f2]));
+    assert.equal(foreign.rows.length,0,role+' cross-facility clock read');
+    const visible = await user(tx=>tx.query('SELECT id FROM vv.staff_clock_events WHERE id=$1',[localEvent]));
+    assert.equal(visible.rows.length,readers.has(role)?1:0,role+' local clock read');
+   }
+   // CLOCK_OUT is a valid next event on the foreign shift. Only authorization should reject it.
+   await assert.rejects(user(tx=>clock(tx,ids.f2,foreignShift,ids.sid2,ids.sid2,'CLOCK_OUT')), {code:'42501'});
+   await assert.rejects(user(tx=>tx.query('UPDATE vv.staff_clock_events SET effective_at=clock_timestamp() WHERE id=$1',[localEvent])), {code:'42501'});
+   await assert.rejects(user(tx=>tx.query('DELETE FROM vv.staff_clock_events WHERE id=$1',[localEvent])), {code:'42501'});
+  }
+  const employee = principals.find(p=>p.role==='CASE_MANAGER');
+  const employeeShift = randomUUID();
+  await db.query(`INSERT INTO vv.staff_shifts
+   (facility_id,id,staff_user_id,scheduled_start,scheduled_end,duty_role_title,station_location)
+   VALUES ($1,$2,$3,now()-interval '1 hour',now()+interval '7 hours','DUTY','Synthetic')`,
+   [ids.f1,employeeShift,employee.sid]);
+  await assert.rejects(
+   asUser(db,ids.staff1,tx=>clock(tx,ids.f1,employeeShift,employee.sid,ids.sid1,'CLOCK_IN')),
+   {code:'42501'},
+  );
+  const own = await asUser(db,employee.uid,tx=>clock(tx,ids.f1,employeeShift,employee.sid,employee.sid,'CLOCK_IN'));
+  const ownRows = await asUser(db,employee.uid,tx=>tx.query('SELECT id FROM vv.staff_clock_events'));
+  assert.deepEqual(ownRows.rows.map(r=>r.id),[own.rows[0].id]);
+  const withoutMfa = await asUser(db,employee.uid,tx=>tx.query('SELECT id FROM vv.staff_clock_events'),'aal1');
+  assert.equal(withoutMfa.rows.length,0);
+  await assert.rejects(asUser(db,employee.uid,tx=>clock(tx,ids.f1,employeeShift,employee.sid,employee.sid,'CLOCK_OUT'),'aal1'), {code:'42501'});
  }finally{await db.close();}
 });

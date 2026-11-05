@@ -26,18 +26,22 @@ export function accountCoverage({facilityId, role, start, end, shifts=[], requir
     if(!s.id||!s.scheduled_start||!s.scheduled_end)throw Error('Clock must belong to a scheduled shift');
     const [scheduledStart,scheduledEnd]=range(s.scheduled_start,s.scheduled_end);
     if(scheduledEnd-scheduledStart>24*60*60000)throw Error('Scheduled shift exceeds 24 hours');
-    const a=instant(s.clock_in_time),expiry=scheduledEnd+openShiftGraceMinutes*60000;
-    // A relabeled schedule cannot turn an old unresolved clock into new attendance.
-    if(s.clock_out_time==null&&a<scheduledStart-openShiftGraceMinutes*60000){
-      if(a<to)stale.push(clip([Math.max(a,from),to]));
-      continue;
-    }
-    const b=s.clock_out_time==null?Math.min(to,expiry):instant(s.clock_out_time);
-    if(s.clock_out_time==null&&a>=to)continue;
-    if(s.clock_out_time==null&&expiry<to)stale.push(clip([Math.max(a,expiry),to]));
-    if(s.clock_out_time==null&&b<=a)continue;
-    if(b<a)throw Error('Clock-out precedes clock-in');
-    const work=[clip([a,b])].filter(([x,y])=>y>x), breaks=[], unpaid=[];
+    const a = instant(s.clock_in_time);
+    const open = s.clock_out_time == null;
+    const recordedEnd = open ? to : instant(s.clock_out_time);
+    if (!open && recordedEnd < a) throw Error('Clock-out precedes clock-in');
+    const grace = openShiftGraceMinutes * 60000;
+    const expiry = scheduledEnd + grace;
+    const scheduleMismatch = a < scheduledStart - grace;
+    // A late clock-out records an endpoint but does not verify continuous presence.
+    const coverageEnd = scheduleMismatch ? a : Math.min(recordedEnd, expiry);
+    const uncertain = clip([Math.max(a, coverageEnd), recordedEnd]);
+    if (uncertain[1] > uncertain[0]) stale.push(uncertain);
+    if (open && coverageEnd <= a) continue;
+    const coverageWork = [clip([a, coverageEnd])].filter(([x,y]) => y > x);
+    const paidEnd = open ? coverageEnd : recordedEnd;
+    const paidWork = [clip([a, paidEnd])].filter(([x,y]) => y > x);
+    const breaks=[], unpaid=[];
     for(const br of s.breaks??[]) {
       if(typeof br.is_paid!=='boolean')throw Error('Break paid status required');
       const x=instant(br.started_at),y=br.ended_at==null?to:instant(br.ended_at);
@@ -45,8 +49,8 @@ export function accountCoverage({facilityId, role, start, end, shifts=[], requir
       if(y<x)throw Error('Break end precedes start');
       breaks.push([x,y]); if(!br.is_paid)unpaid.push([x,y]);
     }
-    staff.set(s.staff_user_id,[...(staff.get(s.staff_user_id)??[]),...subtract(work,breaks)]);
-    paid.set(s.staff_user_id,[...(paid.get(s.staff_user_id)??[]),...subtract(work,unpaid)]);
+    staff.set(s.staff_user_id,[...(staff.get(s.staff_user_id)??[]),...subtract(coverageWork,breaks)]);
+    paid.set(s.staff_user_id,[...(paid.get(s.staff_user_id)??[]),...subtract(paidWork,unpaid)]);
   }
   for(const [id,ints]of staff)staff.set(id,union(ints));
   const req=requirements.filter(r=>r.facility_id===facilityId&&r.duty_role_title===role).map(r=>{

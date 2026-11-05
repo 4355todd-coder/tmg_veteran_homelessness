@@ -1,0 +1,17 @@
+TAP version 13
+Upgrade owner: {"current_user":"vv_owner","session_user":"postgres","rolsuper":false,"rolbypassrls":false,"database_owner":"vv_owner"}
+# Subtest: 004→005 populated upgrade preserves every existing domain row and original checksums; unsafe legacy streams quarantine
+ok 1 - 004→005 populated upgrade preserves every existing domain row and original checksums; unsafe legacy streams quarantine
+  ---
+  duration_ms: 16576.8079
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17049.4802

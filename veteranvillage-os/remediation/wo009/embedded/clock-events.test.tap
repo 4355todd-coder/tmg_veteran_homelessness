@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: Clock history → overnight coverage: ordered break start/end produce 30-minute uncovered interval
+ok 1 - Clock history → overnight coverage: ordered break start/end produce 30-minute uncovered interval
+  ---
+  duration_ms: 6.396
+  type: 'test'
+  ...
+# Subtest: Clock history: supervisor correction changes projection while original event remains intact
+ok 2 - Clock history: supervisor correction changes projection while original event remains intact
+  ---
+  duration_ms: 0.6033
+  type: 'test'
+  ...
+# Subtest: Clock history: duplicate, unbalanced, self-corrected and timezone-less events fail closed
+ok 3 - Clock history: duplicate, unbalanced, self-corrected and timezone-less events fail closed
+  ---
+  duration_ms: 0.536
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68.7393

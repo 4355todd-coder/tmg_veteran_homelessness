@@ -1,0 +1,72 @@
+TAP version 13
+# Regression owner: {"current_user":"vv_owner","session_user":"vv_test_runner","rolsuper":false,"rolbypassrls":false,"database_owner":"vv_owner"}
+# Regression engine: PostgreSQL 16.15, compiled by Visual C++ build 1944, 64-bit
+# Subtest: C-1/P14: non-superuser no-bypass owner supports real staff/resident RLS without recursion
+ok 1 - C-1/P14: non-superuser no-bypass owner supports real staff/resident RLS without recursion
+  ---
+  duration_ms: 1885.3888
+  type: 'test'
+  ...
+# Subtest: C-2/P3: provider delivery cannot close SOS; human acknowledgment and authenticated resolution required
+ok 2 - C-2/P3: provider delivery cannot close SOS; human acknowledgment and authenticated resolution required
+  ---
+  duration_ms: 85.7286
+  type: 'test'
+  ...
+# Subtest: C-3/P12: three-day stale open clock never reports overnight COVERED
+ok 3 - C-3/P12: three-day stale open clock never reports overnight COVERED
+  ---
+  duration_ms: 22.0817
+  type: 'test'
+  ...
+# Subtest: C-3/P13: overnight unpaid break, valid relief and explicit grace boundary remain correct
+ok 4 - C-3/P13: overnight unpaid break, valid relief and explicit grace boundary remain correct
+  ---
+  duration_ms: 1.6584
+  type: 'test'
+  ...
+# Subtest: H-1/P2: actual clock and breaks cannot be overwritten; independent supervisor correction preserves original
+ok 5 - H-1/P2: actual clock and breaks cannot be overwritten; independent supervisor correction preserves original
+  ---
+  duration_ms: 63.5455
+  type: 'test'
+  ...
+# Subtest: H-2/P1: direct tier/status approval denied; named housing decision alone applies change
+ok 6 - H-2/P1: direct tier/status approval denied; named housing decision alone applies change
+  ---
+  duration_ms: 27.3958
+  type: 'test'
+  ...
+# Subtest: H-3/P10: non-superuser table-owner TRUNCATE rejected for all append-only tables
+ok 7 - H-3/P10: non-superuser table-owner TRUNCATE rejected for all append-only tables
+  ---
+  duration_ms: 38.8401
+  type: 'test'
+  ...
+# Subtest: H-4/P6: service and direct SQL reject immutable personal/free-text payloads; allow IDs/keyed digests
+ok 8 - H-4/P6: service and direct SQL reject immutable personal/free-text payloads; allow IDs/keyed digests
+  ---
+  duration_ms: 74.3172
+  type: 'test'
+  ...
+# Subtest: M-1/P7: new ledger append rejects backdated timestamp without altering existing records
+ok 9 - M-1/P7: new ledger append rejects backdated timestamp without altering existing records
+  ---
+  duration_ms: 8.0394
+  type: 'test'
+  ...
+# Subtest: H-5/P9: complete exported SQL columns bind to signed bytes; any mismatch/omission fails
+ok 10 - H-5/P9: complete exported SQL columns bind to signed bytes; any mismatch/omission fails
+  ---
+  duration_ms: 40.1553
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2904.1425
