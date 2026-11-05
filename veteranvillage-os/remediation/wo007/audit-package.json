@@ -1,0 +1,48 @@
+{
+  "source": "User-directed Downloads folder",
+  "audit": "006",
+  "all_supplied_files_read": true,
+  "standalone_narrative_present": false,
+  "files": [
+    {
+      "file": "005_clock_integrity.sql",
+      "bytes": 2366,
+      "sha256": "b44db9f28ced813d4f8150d8ecbe10b0e98efd244ba68b8a52e5c43bde8e6579"
+    },
+    {
+      "file": "patch005_verify.mjs",
+      "bytes": 5167,
+      "sha256": "51dccd22e438e7d796970689f0aabf981f900621d4948a38466c2bbc878c12b2"
+    },
+    {
+      "file": "patch005-results.txt",
+      "bytes": 1011,
+      "sha256": "954a70065ed606aa18aa9819f1f76f4c4e96b6a65acc27f35daba867485cb208"
+    },
+    {
+      "file": "probes_d32.mjs",
+      "bytes": 15047,
+      "sha256": "1cada6f884714fdca970a0b402d74ea8e2465f4769fd954293fa55c3a3940e25"
+    },
+    {
+      "file": "probes-d32-results.json",
+      "bytes": 4937,
+      "sha256": "33543841f2a2b1a8a4d5d6c5e1f2e0e6dd4602859515186b31eee761395176d0"
+    },
+    {
+      "file": "upgrade_test.mjs",
+      "bytes": 5276,
+      "sha256": "7caefdda1bd72d881caebe6d3cfb611918ca83b0ec90c4f712ee8e94e43a0303"
+    },
+    {
+      "file": "upgrade-results.txt",
+      "bytes": 613,
+      "sha256": "bf9104c65b07fc2ec91ec3080cb1dbc95a1800b701c4761c206a4d4ef7362549"
+    },
+    {
+      "file": "native-linux.sh",
+      "bytes": 1421,
+      "sha256": "6b2206b8c1bdaa590e6f77dfabfe89a5e885401fec791854486bb549e599935d"
+    }
+  ]
+}

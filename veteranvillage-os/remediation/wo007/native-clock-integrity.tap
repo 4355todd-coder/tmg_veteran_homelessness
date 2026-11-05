@@ -1,0 +1,71 @@
+TAP version 13
+# Clock integrity owner: {"current_user":"vv_owner","session_user":"vv_test_runner","rolsuper":false,"rolbypassrls":false,"database_owner":"vv_owner"}
+# Subtest: R1: self-recorded three-hour clock-in and any late ordinary event are rejected
+ok 1 - R1: self-recorded three-hour clock-in and any late ordinary event are rejected
+  ---
+  duration_ms: 1211.7908
+  type: 'test'
+  ...
+# Subtest: R1: current/within-window clock-in works; forged past correction, future stamp and recorded time fail
+ok 2 - R1: current/within-window clock-in works; forged past correction, future stamp and recorded time fail
+  ---
+  duration_ms: 39.7518
+  type: 'test'
+  ...
+# Subtest: R1: independent supervisor may append a past correction; original stays intact and chronology is protected
+ok 3 - R1: independent supervisor may append a past correction; original stays intact and chronology is protected
+  ---
+  duration_ms: 32.825
+  type: 'test'
+  ...
+# Subtest: R2: an empty stream accepts only CLOCK_IN (NULL-state regression)
+ok 4 - R2: an empty stream accepts only CLOCK_IN (NULL-state regression)
+  ---
+  duration_ms: 20.4021
+  type: 'test'
+  ...
+# Subtest: R2: legal break lifecycle works; duplicate/out-of-order/terminal events cannot create history
+ok 5 - R2: legal break lifecycle works; duplicate/out-of-order/terminal events cannot create history
+  ---
+  duration_ms: 48.3177
+  type: 'test'
+  ...
+# Subtest: R2: timely timestamps still must be chronological; rollback does not consume state
+ok 6 - R2: timely timestamps still must be chronological; rollback does not consume state
+  ---
+  duration_ms: 18.9299
+  type: 'test'
+  ...
+# Subtest: R3: unused schedule can change; worked start/end/employee/coverage role freeze; station stays editable
+ok 7 - R3: unused schedule can change; worked start/end/employee/coverage role freeze; station stays editable
+  ---
+  duration_ms: 27.6325
+  type: 'test'
+  ...
+# Subtest: R3: legacy clock columns and legacy breaks freeze schedules without rewriting them
+ok 8 - R3: legacy clock columns and legacy breaks freeze schedules without rewriting them
+  ---
+  duration_ms: 20.1717
+  type: 'test'
+  ...
+# Subtest: R3: relabeling an old open clock cannot turn an unattended night into COVERED
+ok 9 - R3: relabeling an old open clock cannot turn an unattended night into COVERED
+  ---
+  duration_ms: 26.4081
+  type: 'test'
+  ...
+# Subtest: R1/R2: event projection preserves overnight unpaid break and original immutable entries
+ok 10 - R1/R2: event projection preserves overnight unpaid break and original immutable entries
+  ---
+  duration_ms: 1.792
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1876.5868

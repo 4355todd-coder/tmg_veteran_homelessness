@@ -1,0 +1,20 @@
+TAP version 13
+# Concurrency owner: {"current_user":"vv_owner","session_user":"vv_test_runner","rolsuper":false,"rolbypassrls":false,"database_owner":"vv_owner"}
+# READ COMMITTED: 32 signed appends, up to 10 independent non-superuser sessions, contiguous chain PASS
+# REPEATABLE READ: 32 signed appends, up to 10 independent non-superuser sessions, contiguous chain PASS
+# SERIALIZABLE: 32 signed appends, up to 10 independent non-superuser sessions, contiguous chain PASS
+# Subtest: Native: 32 writers × three isolation levels plus bounded hostile advisory-lock contention
+ok 1 - Native: 32 writers × three isolation levels plus bounded hostile advisory-lock contention
+  ---
+  duration_ms: 6129.5267
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6549.7231

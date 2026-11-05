@@ -2,6 +2,9 @@ import {PGlite} from '@electric-sql/pglite';
 import {btree_gist} from '@electric-sql/pglite/contrib/btree_gist';
 import pg from 'pg';
 import {authFixture} from './fixtures.mjs';
+import{realpath}from'node:fs/promises';
+import{fileURLToPath}from'node:url';
+import path from'node:path';
 
 // Bootstrap roles/extensions only as administrator. Every application object and query
 // is subsequently created/executed as vv_owner: NOSUPERUSER, NOBYPASSRLS.
@@ -9,9 +12,13 @@ export async function createOwnerDatabase(){
  let raw,admin;
  if(process.env.VV_WO005_ADMIN_URL){
   const url=new URL(process.env.VV_WO005_ADMIN_URL);
-  if(url.hostname!=='127.0.0.1'||!/^\/vv_wo005_[a-f0-9]+$/.test(url.pathname))throw Error('Only isolated loopback WO005 database allowed');
+  if(url.hostname!=='127.0.0.1'||!/^\/vv_wo(?:005|007)_[a-f0-9]+$/.test(url.pathname))throw Error('Only isolated loopback test database allowed');
   admin=new pg.Client({connectionString:url.href});await admin.connect();
   raw={query:(s,p)=>admin.query(s,p),exec:s=>admin.query(s),close:()=>admin.end()};
+ }else if(process.env.VV_WO007_PGLITE_DIR){
+  const runtime=await realpath(fileURLToPath(new URL('../.wo007-runtime/',import.meta.url))),target=await realpath(process.env.VV_WO007_PGLITE_DIR);
+  if(path.dirname(target).toLowerCase()!==runtime.toLowerCase()||!path.basename(target).startsWith('pglite-'))throw Error('Embedded data directory escaped disposable work-order runtime');
+  raw=new PGlite(target,{extensions:{btree_gist},postgresqlconf:["shared_buffers='8MB'","work_mem='1MB'","maintenance_work_mem='8MB'"]});
  }else raw=new PGlite({extensions:{btree_gist}});
  await raw.exec(authFixture);
  await raw.exec("CREATE ROLE vv_owner NOLOGIN NOSUPERUSER NOBYPASSRLS CREATEROLE; GRANT authenticated,anon TO vv_owner; CREATE SCHEMA extensions AUTHORIZATION vv_owner; CREATE EXTENSION btree_gist WITH SCHEMA extensions;");

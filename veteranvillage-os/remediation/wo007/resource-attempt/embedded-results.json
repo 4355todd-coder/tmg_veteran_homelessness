@@ -1,0 +1,15 @@
+{
+  "engine": "PostgreSQL 18.6 / PGlite 0.5.15",
+  "node": "v24.15.0",
+  "command": "node --wasm-num-compilation-tasks=1 --no-wasm-tier-up --test --test-concurrency=1 --test-reporter=tap test/auth.test.mjs test/clock-events.test.mjs test/clock-integrity.test.mjs test/clock-upgrade.test.mjs test/coverage.test.mjs test/database.test.mjs test/ledger.test.mjs test/migrations.test.mjs test/native-clock-races.test.mjs test/native-concurrency.test.mjs test/role-matrix.test.mjs test/security-regressions.test.mjs",
+  "migration_005_sha256": "c68e79884318ecddbcc2802f69f8cda503ed2f04b1f3c4269dcf8462ae77c6b7",
+  "exit_code": 1,
+  "error": null,
+  "tests": 30,
+  "pass": 20,
+  "fail": 6,
+  "skipped": 4,
+  "cancelled": 0,
+  "skip_note": "Native-only ledger and clock race tests skip in the embedded run and execute in the separate native report.",
+  "owner_proofs": []
+}

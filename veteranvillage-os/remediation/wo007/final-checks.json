@@ -1,0 +1,18 @@
+{
+  "baseline_commit_preserved": "d32184867024cf2819ae545d6e8f2396fcce603f",
+  "all_51_protected_files_unchanged": true,
+  "all_8_inputs_unchanged": true,
+  "migration_005_sha256": "c68e79884318ecddbcc2802f69f8cda503ed2f04b1f3c4269dcf8462ae77c6b7",
+  "native_tests_pass": 40,
+  "native_tests_fail": 0,
+  "native_tests_skip": 0,
+  "embedded_status": "BLOCKED_RESOURCE",
+  "embedded_pass": 20,
+  "embedded_raw_failures": 36,
+  "embedded_initialization_blocked": 36,
+  "embedded_native_only_skips": 4,
+  "all_test_clusters_stopped_and_cleaned": true,
+  "javascript_syntax_modules_pass": 36,
+  "original_schema_regeneration_pass": true,
+  "marketing_unchanged": true
+}

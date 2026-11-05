@@ -3,3 +3,6 @@ baseline/*.json -text
 remediation/wo005/CLAUDE_SECURITY_AUDIT_004.txt -text
 # Raw diagnostic TAP contains indented blank lines; retain its exact evidence bytes.
 remediation/wo005/**/*.tap -whitespace
+# Reviewer inputs and raw diagnostics are preserved exactly.
+remediation/wo007/claude-input/* -text
+remediation/wo007/**/*.tap -whitespace

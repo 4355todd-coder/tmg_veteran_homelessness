@@ -1,0 +1,382 @@
+TAP version 13
+# Subtest: Auth contract: provider-verified exact subject and MFA accepted (mock provider)
+ok 1 - Auth contract: provider-verified exact subject and MFA accepted (mock provider)
+  ---
+  duration_ms: 2.8835
+  type: 'test'
+  ...
+# Subtest: Auth contract: rejected, expired, wrong subject/issuer and non-MFA sessions denied
+ok 2 - Auth contract: rejected, expired, wrong subject/issuer and non-MFA sessions denied
+  ---
+  duration_ms: 3.8091
+  type: 'test'
+  ...
+# Subtest: Clock history → overnight coverage: ordered break start/end produce 30-minute uncovered interval
+ok 3 - Clock history → overnight coverage: ordered break start/end produce 30-minute uncovered interval
+  ---
+  duration_ms: 4.1433
+  type: 'test'
+  ...
+# Subtest: Clock history: supervisor correction changes projection while original event remains intact
+ok 4 - Clock history: supervisor correction changes projection while original event remains intact
+  ---
+  duration_ms: 2.4577
+  type: 'test'
+  ...
+# Subtest: Clock history: duplicate, unbalanced, self-corrected and timezone-less events fail closed
+ok 5 - Clock history: duplicate, unbalanced, self-corrected and timezone-less events fail closed
+  ---
+  duration_ms: 1.2877
+  type: 'test'
+  ...
+# \#
+# \# Fatal process out of memory: Zone
+# \#
+# ----- Native stack trace -----
+#  1: 00007FF6704C6F4D node::MultiIsolatePlatform::DisposeIsolate+5341
+#  2: 00007FF67192DAC6 v8::base::FatalOOM+54
+#  3: 00007FF6711BF9F5 v8::Function::NewInstance+245
+#  4: 00007FF670B39986 v8::SnapshotCreator::GetIsolate+56566
+#  5: 00007FF671DAF9BA v8::platform::DelayedTaskQueue::Terminate+1698954
+#  6: 00007FF671DAF0AB v8::platform::DelayedTaskQueue::Terminate+1696635
+#  7: 00007FF671DAE56D v8::platform::DelayedTaskQueue::Terminate+1693757
+#  8: 00007FF671DAE044 v8::platform::DelayedTaskQueue::Terminate+1692436
+#  9: 00007FF671DAD5D1 v8::platform::DelayedTaskQueue::Terminate+1689761
+# 10: 00007FF671DAD32F v8::platform::DelayedTaskQueue::Terminate+1689087
+# 11: 00007FF671BBB0F6 v8::base::DiyFp::Multiply+414934
+# 12: 00007FF671BB9E10 v8::base::DiyFp::Multiply+410096
+# 13: 00007FF67198DDAB v8::internal::compiler::CompilationDependencies::FieldTypeDependencyOffTheRecord+192907
+# 14: 00007FF670833256 DSA_get0_engine+658470
+# 15: 00007FF67082E993 DSA_get0_engine+639843
+# 16: 00007FF67082E279 DSA_get0_engine+638025
+# 17: 00007FF6719A0C5F v8::platform::DefaultJobHandle::UpdatePriority+591
+# 18: 00007FF6704C2E0E node::GetNodeReport+90430
+# 19: 00007FF671214A36 uv_thread_detach+150
+# 20: 00007FF672475A73 v8::base::UnsignedDivisionByConstant<unsigned __int64>+2907235
+# 21: 00007FFF0911DDA7 BaseThreadInitThunk+23
+# 22: 00007FFF0B0F9C5C RtlUserThreadStart+44
+# Subtest: test\\clock-integrity.test.mjs
+not ok 3 - test\\clock-integrity.test.mjs
+  ---
+  duration_ms: 1816.4849
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\clock-integrity.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 2147483651
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# \#
+# \# Fatal process out of memory: Zone
+# \#
+# ----- Native stack trace -----
+#  1: 00007FF6704C6F4D node::MultiIsolatePlatform::DisposeIsolate+5341
+#  2: 00007FF67192DAC6 v8::base::FatalOOM+54
+#  3: 00007FF6711BF9F5 v8::Function::NewInstance+245
+#  4: 00007FF670B39986 v8::SnapshotCreator::GetIsolate+56566
+#  5: 00007FF671DAF9BA v8::platform::DelayedTaskQueue::Terminate+1698954
+#  6: 00007FF671DAF0AB v8::platform::DelayedTaskQueue::Terminate+1696635
+#  7: 00007FF671DAE56D v8::platform::DelayedTaskQueue::Terminate+1693757
+#  8: 00007FF671DAE044 v8::platform::DelayedTaskQueue::Terminate+1692436
+#  9: 00007FF671DAD5D1 v8::platform::DelayedTaskQueue::Terminate+1689761
+# 10: 00007FF671DAD32F v8::platform::DelayedTaskQueue::Terminate+1689087
+# 11: 00007FF671BBB0F6 v8::base::DiyFp::Multiply+414934
+# 12: 00007FF671BB9E10 v8::base::DiyFp::Multiply+410096
+# 13: 00007FF67198DDAB v8::internal::compiler::CompilationDependencies::FieldTypeDependencyOffTheRecord+192907
+# 14: 00007FF670833256 DSA_get0_engine+658470
+# 15: 00007FF67082E993 DSA_get0_engine+639843
+# 16: 00007FF67082E279 DSA_get0_engine+638025
+# 17: 00007FF6719A0C5F v8::platform::DefaultJobHandle::UpdatePriority+591
+# 18: 00007FF6704C2E0E node::GetNodeReport+90430
+# 19: 00007FF671214A36 uv_thread_detach+150
+# 20: 00007FF672475A73 v8::base::UnsignedDivisionByConstant<unsigned __int64>+2907235
+# 21: 00007FFF0911DDA7 BaseThreadInitThunk+23
+# 22: 00007FFF0B0F9C5C RtlUserThreadStart+44
+# Subtest: test\\clock-upgrade.test.mjs
+not ok 4 - test\\clock-upgrade.test.mjs
+  ---
+  duration_ms: 1747.3151
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\clock-upgrade.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 2147483651
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: Coverage: overnight unpaid and paid breaks affect coverage separately from payroll
+ok 8 - Coverage: overnight unpaid and paid breaks affect coverage separately from payroll
+  ---
+  duration_ms: 17.2533
+  type: 'test'
+  ...
+# Subtest: Coverage: overlapping breaks union, clip to shift and deduplicate same employee
+ok 9 - Coverage: overlapping breaks union, clip to shift and deduplicate same employee
+  ---
+  duration_ms: 1.3891
+  type: 'test'
+  ...
+# Subtest: Coverage: replacement staff cover break; roster without clock-in and other facility do not count
+ok 10 - Coverage: replacement staff cover break; roster without clock-in and other facility do not count
+  ---
+  duration_ms: 0.3443
+  type: 'test'
+  ...
+# Subtest: Coverage: unconfigured intervals UNKNOWN, explicit zero covered, conflicting requirements rejected
+ok 11 - Coverage: unconfigured intervals UNKNOWN, explicit zero covered, conflicting requirements rejected
+  ---
+  duration_ms: 0.936
+  type: 'test'
+  ...
+# Subtest: Coverage: DST fall-back is elapsed UTC time, not wall clock subtraction
+ok 12 - Coverage: DST fall-back is elapsed UTC time, not wall clock subtraction
+  ---
+  duration_ms: 0.2909
+  type: 'test'
+  ...
+# Subtest: Coverage: open shift and open break clipped to observation end; invalid input rejected
+ok 13 - Coverage: open shift and open break clipped to observation end; invalid input rejected
+  ---
+  duration_ms: 0.3507
+  type: 'test'
+  ...
+# Subtest: Coverage: future open shifts, breaks and requirements do not corrupt a historical window
+ok 14 - Coverage: future open shifts, breaks and requirements do not corrupt a historical window
+  ---
+  duration_ms: 0.2489
+  type: 'test'
+  ...
+# \#
+# \# Fatal process out of memory: Zone
+# \#
+# ----- Native stack trace -----
+#  1: 00007FF6704C6F4D node::MultiIsolatePlatform::DisposeIsolate+5341
+#  2: 00007FF67192DAC6 v8::base::FatalOOM+54
+#  3: 00007FF6711BF9F5 v8::Function::NewInstance+245
+#  4: 00007FF670B39986 v8::SnapshotCreator::GetIsolate+56566
+#  5: 00007FF671DAF9BA v8::platform::DelayedTaskQueue::Terminate+1698954
+#  6: 00007FF671DAF0AB v8::platform::DelayedTaskQueue::Terminate+1696635
+#  7: 00007FF671DAE56D v8::platform::DelayedTaskQueue::Terminate+1693757
+#  8: 00007FF671DAE044 v8::platform::DelayedTaskQueue::Terminate+1692436
+#  9: 00007FF671DAD5D1 v8::platform::DelayedTaskQueue::Terminate+1689761
+# 10: 00007FF671DAD32F v8::platform::DelayedTaskQueue::Terminate+1689087
+# 11: 00007FF671BBB0F6 v8::base::DiyFp::Multiply+414934
+# 12: 00007FF671BB9E10 v8::base::DiyFp::Multiply+410096
+# 13: 00007FF67198DDAB v8::internal::compiler::CompilationDependencies::FieldTypeDependencyOffTheRecord+192907
+# 14: 00007FF670833256 DSA_get0_engine+658470
+# 15: 00007FF67082E993 DSA_get0_engine+639843
+# 16: 00007FF67082E279 DSA_get0_engine+638025
+# 17: 00007FF6719A0C5F v8::platform::DefaultJobHandle::UpdatePriority+591
+# 18: 00007FF6704C2E0E node::GetNodeReport+90430
+# 19: 00007FF671214A36 uv_thread_detach+150
+# 20: 00007FF672475A73 v8::base::UnsignedDivisionByConstant<unsigned __int64>+2907235
+# 21: 00007FFF0911DDA7 BaseThreadInitThunk+23
+# 22: 00007FFF0B0F9C5C RtlUserThreadStart+44
+# Subtest: test\\database.test.mjs
+not ok 6 - test\\database.test.mjs
+  ---
+  duration_ms: 1596.9017
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\database.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 2147483651
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: RFC8785: number serialization, escapes, sorting and recursive objects
+ok 16 - RFC8785: number serialization, escapes, sorting and recursive objects
+  ---
+  duration_ms: 5.3552
+  type: 'test'
+  ...
+# Subtest: RFC8785: UTF-16 key ordering, no Unicode normalization
+ok 17 - RFC8785: UTF-16 key ordering, no Unicode normalization
+  ---
+  duration_ms: 5.9765
+  type: 'test'
+  ...
+# Subtest: RFC8785: reject duplicate keys, invalid Unicode, nonfinite and non-JSON values
+ok 18 - RFC8785: reject duplicate keys, invalid Unicode, nonfinite and non-JSON values
+  ---
+  duration_ms: 1.8394
+  type: 'test'
+  ...
+# Subtest: Signed ledger: independent verification and distinct correction preserve original
+ok 19 - Signed ledger: independent verification and distinct correction preserve original
+  ---
+  duration_ms: 13.0168
+  type: 'test'
+  ...
+# Subtest: Signed ledger: detect payload tamper even when attacker recomputes chain hash
+ok 20 - Signed ledger: detect payload tamper even when attacker recomputes chain hash
+  ---
+  duration_ms: 2.3917
+  type: 'test'
+  ...
+# Subtest: Signed ledger: detect wrong key, sequence gaps, swapped rows, facility changes and tail truncation
+ok 21 - Signed ledger: detect wrong key, sequence gaps, swapped rows, facility changes and tail truncation
+  ---
+  duration_ms: 4.5057
+  type: 'test'
+  ...
+# Subtest: Merkle: all odd/even batch proofs verify and modified sibling fails
+ok 22 - Merkle: all odd/even batch proofs verify and modified sibling fails
+  ---
+  duration_ms: 25.5593
+  type: 'test'
+  ...
+# Subtest: Archive: missing receipts and metadata without external/TSA verification fail closed
+ok 23 - Archive: missing receipts and metadata without external/TSA verification fail closed
+  ---
+  duration_ms: 1.4619
+  type: 'test'
+  ...
+# \#
+# \# Fatal process out of memory: Zone
+# \#
+# ----- Native stack trace -----
+#  1: 00007FF6704C6F4D node::MultiIsolatePlatform::DisposeIsolate+5341
+#  2: 00007FF67192DAC6 v8::base::FatalOOM+54
+#  3: 00007FF6711BF9F5 v8::Function::NewInstance+245
+#  4: 00007FF670B39986 v8::SnapshotCreator::GetIsolate+56566
+#  5: 00007FF671DAF9BA v8::platform::DelayedTaskQueue::Terminate+1698954
+#  6: 00007FF671DAF0AB v8::platform::DelayedTaskQueue::Terminate+1696635
+#  7: 00007FF671DAE56D v8::platform::DelayedTaskQueue::Terminate+1693757
+#  8: 00007FF671DAE044 v8::platform::DelayedTaskQueue::Terminate+1692436
+#  9: 00007FF671DAD5D1 v8::platform::DelayedTaskQueue::Terminate+1689761
+# 10: 00007FF671DAD32F v8::platform::DelayedTaskQueue::Terminate+1689087
+# 11: 00007FF671BBB0F6 v8::base::DiyFp::Multiply+414934
+# 12: 00007FF671BB9E10 v8::base::DiyFp::Multiply+410096
+# 13: 00007FF67198DDAB v8::internal::compiler::CompilationDependencies::FieldTypeDependencyOffTheRecord+192907
+# 14: 00007FF670833256 DSA_get0_engine+658470
+# 15: 00007FF67082E993 DSA_get0_engine+639843
+# 16: 00007FF67082E279 DSA_get0_engine+638025
+# 17: 00007FF6719A0C5F v8::platform::DefaultJobHandle::UpdatePriority+591
+# 18: 00007FF6704C2E0E node::GetNodeReport+90430
+# 19: 00007FF671214A36 uv_thread_detach+150
+# 20: 00007FF672475A73 v8::base::UnsignedDivisionByConstant<unsigned __int64>+2907235
+# 21: 00007FFF0911DDA7 BaseThreadInitThunk+23
+# 22: 00007FFF0B0F9C5C RtlUserThreadStart+44
+# Subtest: test\\migrations.test.mjs
+not ok 8 - test\\migrations.test.mjs
+  ---
+  duration_ms: 1653.9691
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\migrations.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 2147483651
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: R2 native: simultaneous CLOCK_IN/CLOCK_OUT/BREAK_START cannot duplicate at any isolation level
+ok 25 - R2 native: simultaneous CLOCK_IN/CLOCK_OUT/BREAK_START cannot duplicate at any isolation level # SKIP
+  ---
+  duration_ms: 0.653
+  type: 'test'
+  ...
+# Subtest: R3 native: first clock and schedule edit serialize; worked schedule cannot move afterward
+ok 26 - R3 native: first clock and schedule edit serialize; worked schedule cannot move afterward # SKIP
+  ---
+  duration_ms: 0.108
+  type: 'test'
+  ...
+# Subtest: R2 native: delayed pre-trigger identity allocation cannot invert accepted clock history
+ok 27 - R2 native: delayed pre-trigger identity allocation cannot invert accepted clock history # SKIP
+  ---
+  duration_ms: 0.0949
+  type: 'test'
+  ...
+# Subtest: Native: 32 writers × three isolation levels plus bounded hostile advisory-lock contention
+ok 28 - Native: 32 writers × three isolation levels plus bounded hostile advisory-lock contention # SKIP
+  ---
+  duration_ms: 0.8494
+  type: 'test'
+  ...
+# \#
+# \# Fatal process out of memory: Zone
+# \#
+# ----- Native stack trace -----
+#  1: 00007FF6704C6F4D node::MultiIsolatePlatform::DisposeIsolate+5341
+#  2: 00007FF67192DAC6 v8::base::FatalOOM+54
+#  3: 00007FF6711BF9F5 v8::Function::NewInstance+245
+#  4: 00007FF670B39986 v8::SnapshotCreator::GetIsolate+56566
+#  5: 00007FF671DAF9BA v8::platform::DelayedTaskQueue::Terminate+1698954
+#  6: 00007FF671DAF0AB v8::platform::DelayedTaskQueue::Terminate+1696635
+#  7: 00007FF671DAE56D v8::platform::DelayedTaskQueue::Terminate+1693757
+#  8: 00007FF671DAE044 v8::platform::DelayedTaskQueue::Terminate+1692436
+#  9: 00007FF671DAD5D1 v8::platform::DelayedTaskQueue::Terminate+1689761
+# 10: 00007FF671DAD32F v8::platform::DelayedTaskQueue::Terminate+1689087
+# 11: 00007FF671BBB0F6 v8::base::DiyFp::Multiply+414934
+# 12: 00007FF671BB9E10 v8::base::DiyFp::Multiply+410096
+# 13: 00007FF67198DDAB v8::internal::compiler::CompilationDependencies::FieldTypeDependencyOffTheRecord+192907
+# 14: 00007FF670833256 DSA_get0_engine+658470
+# 15: 00007FF67082E993 DSA_get0_engine+639843
+# 16: 00007FF67082E279 DSA_get0_engine+638025
+# 17: 00007FF6719A0C5F v8::platform::DefaultJobHandle::UpdatePriority+591
+# 18: 00007FF6704C2E0E node::GetNodeReport+90430
+# 19: 00007FF671214A36 uv_thread_detach+150
+# 20: 00007FF672475A73 v8::base::UnsignedDivisionByConstant<unsigned __int64>+2907235
+# 21: 00007FFF0911DDA7 BaseThreadInitThunk+23
+# 22: 00007FFF0B0F9C5C RtlUserThreadStart+44
+# Subtest: test\\role-matrix.test.mjs
+not ok 11 - test\\role-matrix.test.mjs
+  ---
+  duration_ms: 1575.6599
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\role-matrix.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 2147483651
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# \#
+# \# Fatal process out of memory: Zone
+# \#
+# ----- Native stack trace -----
+#  1: 00007FF6704C6F4D node::MultiIsolatePlatform::DisposeIsolate+5341
+#  2: 00007FF67192DAC6 v8::base::FatalOOM+54
+#  3: 00007FF6711BF9F5 v8::Function::NewInstance+245
+#  4: 00007FF670B39986 v8::SnapshotCreator::GetIsolate+56566
+#  5: 00007FF671DAF9BA v8::platform::DelayedTaskQueue::Terminate+1698954
+#  6: 00007FF671DAF0AB v8::platform::DelayedTaskQueue::Terminate+1696635
+#  7: 00007FF671DAE56D v8::platform::DelayedTaskQueue::Terminate+1693757
+#  8: 00007FF671DAE044 v8::platform::DelayedTaskQueue::Terminate+1692436
+#  9: 00007FF671DAD5D1 v8::platform::DelayedTaskQueue::Terminate+1689761
+# 10: 00007FF671DAD32F v8::platform::DelayedTaskQueue::Terminate+1689087
+# 11: 00007FF671BBB0F6 v8::base::DiyFp::Multiply+414934
+# 12: 00007FF671BB9E10 v8::base::DiyFp::Multiply+410096
+# 13: 00007FF67198DDAB v8::internal::compiler::CompilationDependencies::FieldTypeDependencyOffTheRecord+192907
+# 14: 00007FF670833256 DSA_get0_engine+658470
+# 15: 00007FF67082E993 DSA_get0_engine+639843
+# 16: 00007FF67082E279 DSA_get0_engine+638025
+# 17: 00007FF6719A0C5F v8::platform::DefaultJobHandle::UpdatePriority+591
+# 18: 00007FF6704C2E0E node::GetNodeReport+90430
+# 19: 00007FF671214A36 uv_thread_detach+150
+# 20: 00007FF672475A73 v8::base::UnsignedDivisionByConstant<unsigned __int64>+2907235
+# 21: 00007FFF0911DDA7 BaseThreadInitThunk+23
+# 22: 00007FFF0B0F9C5C RtlUserThreadStart+44
+# Subtest: test\\security-regressions.test.mjs
+not ok 12 - test\\security-regressions.test.mjs
+  ---
+  duration_ms: 1631.2059
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 2147483651
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 20
+# fail 6
+# cancelled 0
+# skipped 4
+# todo 0
+# duration_ms 11513.1097

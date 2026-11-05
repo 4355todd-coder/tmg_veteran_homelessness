@@ -1,0 +1,230 @@
+TAP version 13
+# Subtest: C-1/P14: non-superuser no-bypass owner supports real staff/resident RLS without recursion
+not ok 1 - C-1/P14: non-superuser no-bypass owner supports real staff/resident RLS without recursion
+  ---
+  duration_ms: 230.024
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:14:1'
+  failureType: 'hookFailed'
+  error: 'Array buffer allocation failed'
+  code: 'ERR_TEST_FAILURE'
+  name: 'RangeError'
+  stack: |-
+    new ArrayBuffer (<anonymous>)
+    Uint8Array.slice (<anonymous>)
+    Cr (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:65073)
+    St (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:66777)
+    q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:205614)
+    async q._checkReady (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:198846)
+    async q.exec (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-44NZIGN2.js:8:463)
+    async createOwnerDatabase (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:23:2)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:12:21)
+    async TestHook.run (node:internal/test_runner/test:1208:7)
+  ...
+# Subtest: C-2/P3: provider delivery cannot close SOS; human acknowledgment and authenticated resolution required
+not ok 2 - C-2/P3: provider delivery cannot close SOS; human acknowledgment and authenticated resolution required
+  ---
+  duration_ms: 0.1457
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:22:1'
+  failureType: 'hookFailed'
+  error: 'Array buffer allocation failed'
+  code: 'ERR_TEST_FAILURE'
+  name: 'RangeError'
+  stack: |-
+    new ArrayBuffer (<anonymous>)
+    Uint8Array.slice (<anonymous>)
+    Cr (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:65073)
+    St (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:66777)
+    q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:205614)
+    async q._checkReady (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:198846)
+    async q.exec (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-44NZIGN2.js:8:463)
+    async createOwnerDatabase (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:23:2)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:12:21)
+    async TestHook.run (node:internal/test_runner/test:1208:7)
+  ...
+# Subtest: C-3/P12: three-day stale open clock never reports overnight COVERED
+not ok 3 - C-3/P12: three-day stale open clock never reports overnight COVERED
+  ---
+  duration_ms: 0.0423
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:37:1'
+  failureType: 'hookFailed'
+  error: 'Array buffer allocation failed'
+  code: 'ERR_TEST_FAILURE'
+  name: 'RangeError'
+  stack: |-
+    new ArrayBuffer (<anonymous>)
+    Uint8Array.slice (<anonymous>)
+    Cr (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:65073)
+    St (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:66777)
+    q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:205614)
+    async q._checkReady (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:198846)
+    async q.exec (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-44NZIGN2.js:8:463)
+    async createOwnerDatabase (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:23:2)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:12:21)
+    async TestHook.run (node:internal/test_runner/test:1208:7)
+  ...
+# Subtest: C-3/P13: overnight unpaid break, valid relief and explicit grace boundary remain correct
+not ok 4 - C-3/P13: overnight unpaid break, valid relief and explicit grace boundary remain correct
+  ---
+  duration_ms: 0.0445
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:43:1'
+  failureType: 'hookFailed'
+  error: 'Array buffer allocation failed'
+  code: 'ERR_TEST_FAILURE'
+  name: 'RangeError'
+  stack: |-
+    new ArrayBuffer (<anonymous>)
+    Uint8Array.slice (<anonymous>)
+    Cr (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:65073)
+    St (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:66777)
+    q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:205614)
+    async q._checkReady (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:198846)
+    async q.exec (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-44NZIGN2.js:8:463)
+    async createOwnerDatabase (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:23:2)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:12:21)
+    async TestHook.run (node:internal/test_runner/test:1208:7)
+  ...
+# Subtest: H-1/P2: actual clock and breaks cannot be overwritten; independent supervisor correction preserves original
+not ok 5 - H-1/P2: actual clock and breaks cannot be overwritten; independent supervisor correction preserves original
+  ---
+  duration_ms: 0.0492
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:49:1'
+  failureType: 'hookFailed'
+  error: 'Array buffer allocation failed'
+  code: 'ERR_TEST_FAILURE'
+  name: 'RangeError'
+  stack: |-
+    new ArrayBuffer (<anonymous>)
+    Uint8Array.slice (<anonymous>)
+    Cr (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:65073)
+    St (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:66777)
+    q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:205614)
+    async q._checkReady (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:198846)
+    async q.exec (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-44NZIGN2.js:8:463)
+    async createOwnerDatabase (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:23:2)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:12:21)
+    async TestHook.run (node:internal/test_runner/test:1208:7)
+  ...
+# Subtest: H-2/P1: direct tier/status approval denied; named housing decision alone applies change
+not ok 6 - H-2/P1: direct tier/status approval denied; named housing decision alone applies change
+  ---
+  duration_ms: 0.0583
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:63:1'
+  failureType: 'hookFailed'
+  error: 'Array buffer allocation failed'
+  code: 'ERR_TEST_FAILURE'
+  name: 'RangeError'
+  stack: |-
+    new ArrayBuffer (<anonymous>)
+    Uint8Array.slice (<anonymous>)
+    Cr (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:65073)
+    St (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:66777)
+    q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:205614)
+    async q._checkReady (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:198846)
+    async q.exec (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-44NZIGN2.js:8:463)
+    async createOwnerDatabase (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:23:2)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:12:21)
+    async TestHook.run (node:internal/test_runner/test:1208:7)
+  ...
+# Subtest: H-3/P10: non-superuser table-owner TRUNCATE rejected for all append-only tables
+not ok 7 - H-3/P10: non-superuser table-owner TRUNCATE rejected for all append-only tables
+  ---
+  duration_ms: 0.0483
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:71:1'
+  failureType: 'hookFailed'
+  error: 'Array buffer allocation failed'
+  code: 'ERR_TEST_FAILURE'
+  name: 'RangeError'
+  stack: |-
+    new ArrayBuffer (<anonymous>)
+    Uint8Array.slice (<anonymous>)
+    Cr (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:65073)
+    St (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:66777)
+    q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:205614)
+    async q._checkReady (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:198846)
+    async q.exec (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-44NZIGN2.js:8:463)
+    async createOwnerDatabase (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:23:2)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:12:21)
+    async TestHook.run (node:internal/test_runner/test:1208:7)
+  ...
+# Subtest: H-4/P6: service and direct SQL reject immutable personal/free-text payloads; allow IDs/keyed digests
+not ok 8 - H-4/P6: service and direct SQL reject immutable personal/free-text payloads; allow IDs/keyed digests
+  ---
+  duration_ms: 0.045
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:81:1'
+  failureType: 'hookFailed'
+  error: 'Array buffer allocation failed'
+  code: 'ERR_TEST_FAILURE'
+  name: 'RangeError'
+  stack: |-
+    new ArrayBuffer (<anonymous>)
+    Uint8Array.slice (<anonymous>)
+    Cr (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:65073)
+    St (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:66777)
+    q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:205614)
+    async q._checkReady (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:198846)
+    async q.exec (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-44NZIGN2.js:8:463)
+    async createOwnerDatabase (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:23:2)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:12:21)
+    async TestHook.run (node:internal/test_runner/test:1208:7)
+  ...
+# Subtest: M-1/P7: new ledger append rejects backdated timestamp without altering existing records
+not ok 9 - M-1/P7: new ledger append rejects backdated timestamp without altering existing records
+  ---
+  duration_ms: 0.0877
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:88:1'
+  failureType: 'hookFailed'
+  error: 'Array buffer allocation failed'
+  code: 'ERR_TEST_FAILURE'
+  name: 'RangeError'
+  stack: |-
+    new ArrayBuffer (<anonymous>)
+    Uint8Array.slice (<anonymous>)
+    Cr (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:65073)
+    St (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:66777)
+    q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:205614)
+    async q._checkReady (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:198846)
+    async q.exec (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-44NZIGN2.js:8:463)
+    async createOwnerDatabase (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:23:2)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:12:21)
+    async TestHook.run (node:internal/test_runner/test:1208:7)
+  ...
+# Subtest: H-5/P9: complete exported SQL columns bind to signed bytes; any mismatch/omission fails
+not ok 10 - H-5/P9: complete exported SQL columns bind to signed bytes; any mismatch/omission fails
+  ---
+  duration_ms: 0.0705
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\security-regressions.test.mjs:89:1'
+  failureType: 'hookFailed'
+  error: 'Array buffer allocation failed'
+  code: 'ERR_TEST_FAILURE'
+  name: 'RangeError'
+  stack: |-
+    new ArrayBuffer (<anonymous>)
+    Uint8Array.slice (<anonymous>)
+    Cr (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:65073)
+    St (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-N66TTF7B.js:2:66777)
+    q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:205614)
+    async q._checkReady (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:198846)
+    async q.exec (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-44NZIGN2.js:8:463)
+    async createOwnerDatabase (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:23:2)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/security-regressions.test.mjs:12:21)
+    async TestHook.run (node:internal/test_runner/test:1208:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 0
+# fail 10
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 446.6092

@@ -9,10 +9,12 @@
   "scripts": {
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "test:postgres": "node scripts/postgres-test.mjs",
-    "evidence": "node scripts/wo005-evidence.mjs",
+    "evidence": "node scripts/wo007-evidence.mjs",
     "verify": "node scripts/verify.mjs",
     "test:wo005": "node scripts/wo005-evidence.mjs",
-    "test:wo005:native": "node scripts/wo005-native.mjs"
+    "test:wo005:native": "node scripts/wo005-native.mjs",
+    "test:wo007": "node scripts/wo007-evidence.mjs",
+    "test:wo007:native": "node scripts/wo007-native.mjs"
   },
   "dependencies": {
     "canonicalize": "5.1.0",

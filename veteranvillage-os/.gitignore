@@ -5,3 +5,4 @@ node_modules/
 *.key
 local-db/
 .wo005-runtime/
+.wo007-runtime/

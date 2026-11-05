@@ -1,0 +1,72 @@
+{
+  "base_commit": "d32184867024cf2819ae545d6e8f2396fcce603f",
+  "engine": "PostgreSQL 16.15, compiled by Visual C++ build 1944, 64-bit",
+  "owner": {
+    "current_user": "vv_owner",
+    "session_user": "vv_test_runner",
+    "rolsuper": false,
+    "rolbypassrls": false,
+    "database_owner": "vv_owner"
+  },
+  "synthetic_only": true,
+  "results": [
+    {
+      "id": "R1",
+      "vulnerable": true,
+      "observed": "Employee inserted own CLOCK_IN three hours in the past without supervisor"
+    },
+    {
+      "id": "R2",
+      "vulnerable": true,
+      "observed": "Second CLOCK_IN accepted with distinct UUID; two original clock-ins retained"
+    },
+    {
+      "id": "R3",
+      "vulnerable": true,
+      "before": {
+        "intervals": [
+          {
+            "start": "2026-03-04T22:00:00.000Z",
+            "end": "2026-03-05T06:00:00.000Z",
+            "required": 1,
+            "actual": 0,
+            "status": "UNKNOWN",
+            "stale_open_clock": true,
+            "minutes": 480
+          }
+        ],
+        "paid_minutes": {
+          "43581fab-cbda-4226-b1a8-4eccd1ff1a3f": 0
+        },
+        "available_minutes": {
+          "43581fab-cbda-4226-b1a8-4eccd1ff1a3f": 0
+        },
+        "gap_minutes": 0,
+        "unknown_minutes": 480
+      },
+      "after": {
+        "intervals": [
+          {
+            "start": "2026-03-04T22:00:00.000Z",
+            "end": "2026-03-05T06:00:00.000Z",
+            "required": 1,
+            "actual": 1,
+            "status": "COVERED",
+            "stale_open_clock": false,
+            "minutes": 480
+          }
+        ],
+        "paid_minutes": {
+          "43581fab-cbda-4226-b1a8-4eccd1ff1a3f": 480
+        },
+        "available_minutes": {
+          "43581fab-cbda-4226-b1a8-4eccd1ff1a3f": 480
+        },
+        "gap_minutes": 0,
+        "unknown_minutes": 0
+      },
+      "observed": "Worked shift rescheduled; original old clock now falsely covers a later night"
+    }
+  ],
+  "proposal_empty_stream_clock_out_accepted": true
+}

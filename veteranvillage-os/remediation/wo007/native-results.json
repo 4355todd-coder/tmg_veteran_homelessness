@@ -1,0 +1,122 @@
+[
+  {
+    "suite": "test/database.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "migration_005_sha256": "c68e79884318ecddbcc2802f69f8cda503ed2f04b1f3c4269dcf8462ae77c6b7",
+    "exit_code": 0,
+    "tests": 13,
+    "pass": 13,
+    "fail": 0,
+    "skipped": 0,
+    "owner_proof": [
+      "# Owner proof: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+    ],
+    "cluster_stopped": true,
+    "disposable_cluster_removed": true
+  },
+  {
+    "suite": "test/security-regressions.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "migration_005_sha256": "c68e79884318ecddbcc2802f69f8cda503ed2f04b1f3c4269dcf8462ae77c6b7",
+    "exit_code": 0,
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0,
+    "owner_proof": [
+      "# Regression owner: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+    ],
+    "cluster_stopped": true,
+    "disposable_cluster_removed": true
+  },
+  {
+    "suite": "test/migrations.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "migration_005_sha256": "c68e79884318ecddbcc2802f69f8cda503ed2f04b1f3c4269dcf8462ae77c6b7",
+    "exit_code": 0,
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "skipped": 0,
+    "owner_proof": [
+      "# Migration owner: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+    ],
+    "cluster_stopped": true,
+    "disposable_cluster_removed": true
+  },
+  {
+    "suite": "test/role-matrix.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "migration_005_sha256": "c68e79884318ecddbcc2802f69f8cda503ed2f04b1f3c4269dcf8462ae77c6b7",
+    "exit_code": 0,
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "skipped": 0,
+    "owner_proof": [
+      "# Matrix owner: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+    ],
+    "cluster_stopped": true,
+    "disposable_cluster_removed": true
+  },
+  {
+    "suite": "test/native-concurrency.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "migration_005_sha256": "c68e79884318ecddbcc2802f69f8cda503ed2f04b1f3c4269dcf8462ae77c6b7",
+    "exit_code": 0,
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "skipped": 0,
+    "owner_proof": [
+      "# Concurrency owner: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+    ],
+    "cluster_stopped": true,
+    "disposable_cluster_removed": true
+  },
+  {
+    "suite": "test/clock-integrity.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "migration_005_sha256": "c68e79884318ecddbcc2802f69f8cda503ed2f04b1f3c4269dcf8462ae77c6b7",
+    "exit_code": 0,
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0,
+    "owner_proof": [
+      "# Clock integrity owner: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+    ],
+    "cluster_stopped": true,
+    "disposable_cluster_removed": true
+  },
+  {
+    "suite": "test/native-clock-races.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "migration_005_sha256": "c68e79884318ecddbcc2802f69f8cda503ed2f04b1f3c4269dcf8462ae77c6b7",
+    "exit_code": 0,
+    "tests": 3,
+    "pass": 3,
+    "fail": 0,
+    "skipped": 0,
+    "owner_proof": [
+      "# Clock race owner: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+    ],
+    "cluster_stopped": true,
+    "disposable_cluster_removed": true
+  },
+  {
+    "suite": "test/clock-upgrade.test.mjs",
+    "engine": "PostgreSQL 16.15 native Windows x64",
+    "migration_005_sha256": "c68e79884318ecddbcc2802f69f8cda503ed2f04b1f3c4269dcf8462ae77c6b7",
+    "exit_code": 0,
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "skipped": 0,
+    "owner_proof": [
+      "# Upgrade owner: {\"current_user\":\"vv_owner\",\"session_user\":\"vv_test_runner\",\"rolsuper\":false,\"rolbypassrls\":false,\"database_owner\":\"vv_owner\"}"
+    ],
+    "cluster_stopped": true,
+    "disposable_cluster_removed": true
+  }
+]

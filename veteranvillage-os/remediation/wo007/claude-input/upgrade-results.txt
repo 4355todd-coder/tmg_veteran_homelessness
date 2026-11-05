@@ -1,0 +1,9 @@
+PASS Apply 001-003 (31464de) as owner
+PASS Write Phase-1 ledger rows (free payload, free-text amendment) — 2 rows
+PASS Apply 004 (d321848 runner) to the populated database
+PASS Migration history: 4 rows, 001-003 checksums unchanged — rows=4
+PASS Legacy shift clock values preserved — unchanged
+PASS Legacy extension/tier preserved — {"extension_status":"APPROVED","stay_tier":60}
+PASS New-format append continues the existing chain — sequence 3
+PASS Full export (old + new rows) passes strict column-binding verification — records=3, column_binding_verified=true
+PASS Re-running the runner is a no-op

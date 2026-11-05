@@ -1,0 +1,31 @@
+TAP version 13
+# Subtest: Migration runner: atomic clean apply, checksum reapplication and modified-history rejection
+not ok 1 - Migration runner: atomic clean apply, checksum reapplication and modified-history rejection
+  ---
+  duration_ms: 153.0872
+  type: 'test'
+  location: 'C:\\Users\\tms34\\OneDrive\\Desktop\\WEB_HIVE\\web-hive\\veteranvillage-os\\test\\migrations.test.mjs:7:1'
+  failureType: 'testCodeFailure'
+  error: 'WebAssembly.Memory(): could not allocate memory'
+  code: 'ERR_TEST_FAILURE'
+  name: 'RangeError'
+  stack: |-
+    q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:202427)
+    async q.create (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:197372)
+    async q.Ee (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:205580)
+    async q._checkReady (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-O74Z5DUS.js:3:198846)
+    async q.exec (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/node_modules/@electric-sql/pglite/dist/chunk-44NZIGN2.js:8:463)
+    async createOwnerDatabase (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/database-harness.mjs:23:2)
+    async TestContext.<anonymous> (file:///C:/Users/tms34/OneDrive/Desktop/WEB_HIVE/web-hive/veteranvillage-os/test/migrations.test.mjs:8:11)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 324.9474

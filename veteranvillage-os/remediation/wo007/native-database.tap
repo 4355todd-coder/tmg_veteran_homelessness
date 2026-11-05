@@ -1,0 +1,90 @@
+TAP version 13
+# Owner proof: {"current_user":"vv_owner","session_user":"vv_test_runner","rolsuper":false,"rolbypassrls":false,"database_owner":"vv_owner"}
+# Database: PostgreSQL 16.15, compiled by Visual C++ build 1944, 64-bit
+# Subtest: SQL: 25 baseline tables retain RLS; only identity lookup tables have documented FORCE exceptions
+ok 1 - SQL: 25 baseline tables retain RLS; only identity lookup tables have documented FORCE exceptions
+  ---
+  duration_ms: 1244.0691
+  type: 'test'
+  ...
+# Subtest: SQL: staff and residents cannot read another facility or resident
+ok 2 - SQL: staff and residents cannot read another facility or resident
+  ---
+  duration_ms: 17.8328
+  type: 'test'
+  ...
+# Subtest: SQL: staff MFA, active membership and active staff identity are enforced
+ok 3 - SQL: staff MFA, active membership and active staff identity are enforced
+  ---
+  duration_ms: 7.6185
+  type: 'test'
+  ...
+# Subtest: SQL: anonymous, role escalation, direct ledger inserts and destructive grants denied
+ok 4 - SQL: anonymous, role escalation, direct ledger inserts and destructive grants denied
+  ---
+  duration_ms: 19.3377
+  type: 'test'
+  ...
+# Subtest: SQL: cross-facility insert, foreign keys and facility reassignment denied
+ok 5 - SQL: cross-facility insert, foreign keys and facility reassignment denied
+  ---
+  duration_ms: 17.3873
+  type: 'test'
+  ...
+# Subtest: SQL: staff cannot inspect confidential complaints; subject auditor is excluded
+ok 6 - SQL: staff cannot inspect confidential complaints; subject auditor is excluded
+  ---
+  duration_ms: 22.6616
+  type: 'test'
+  ...
+# Subtest: SQL: database rejects historical bed overlap and conflicting shifts
+ok 7 - SQL: database rejects historical bed overlap and conflicting shifts
+  ---
+  duration_ms: 22.3346
+  type: 'test'
+  ...
+# Subtest: SQL: named housing approver, appeal, consent recorder and immutable consent enforced
+ok 8 - SQL: named housing approver, appeal, consent recorder and immutable consent enforced
+  ---
+  duration_ms: 24.3407
+  type: 'test'
+  ...
+# Subtest: SQL: append authenticates actor, denies foreign facility and retries stale head
+ok 9 - SQL: append authenticates actor, denies foreign facility and retries stale head
+  ---
+  duration_ms: 49.6693
+  type: 'test'
+  ...
+# Subtest: SQL: queued concurrent callers preserve one chain in embedded single-session engine
+ok 10 - SQL: queued concurrent callers preserve one chain in embedded single-session engine
+  ---
+  duration_ms: 114.1559
+  type: 'test'
+  ...
+# Subtest: SQL: ledger/receipts reject mutations, rollback leaves no sequence gap, amendment appends
+ok 11 - SQL: ledger/receipts reject mutations, rollback leaves no sequence gap, amendment appends
+  ---
+  duration_ms: 44.8709
+  type: 'test'
+  ...
+# Subtest: SQL: driver and auditor cannot perform case-manager writes or inspect unrelated resident profiles
+ok 12 - SQL: driver and auditor cannot perform case-manager writes or inspect unrelated resident profiles
+  ---
+  duration_ms: 11.88
+  type: 'test'
+  ...
+# Subtest: Service: verified mock provider identity is bound to SQL staff and signed append
+ok 13 - Service: verified mock provider identity is bound to SQL staff and signed append
+  ---
+  duration_ms: 17.9142
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2012.0684

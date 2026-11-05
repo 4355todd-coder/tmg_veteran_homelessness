@@ -10,7 +10,7 @@ test('Migration runner: atomic clean apply, checksum reapplication and modified-
  const client={query:(sql,params)=>params!==undefined||/^\s*SELECT/i.test(sql)?db.query(sql,params):db.exec(sql)};
  try{
   await applyMigrations(client);await applyMigrations(client);
-  assert.equal((await db.query('SELECT count(*)::int AS count FROM vv_meta.migrations')).rows[0].count,4);
+  assert.equal((await db.query('SELECT count(*)::int AS count FROM vv_meta.migrations')).rows[0].count,5);
   await db.query("UPDATE vv_meta.migrations SET sha256='invalid' WHERE name='001_schema.sql'");
   await assert.rejects(applyMigrations(client),/checksum changed/);
   assert.equal((await db.query("SELECT count(*)::int AS count FROM information_schema.tables WHERE table_schema='vv'")).rows[0].count,26);

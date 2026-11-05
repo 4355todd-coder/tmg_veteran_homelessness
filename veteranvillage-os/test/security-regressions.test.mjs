@@ -47,7 +47,7 @@ test('C-3/P13: overnight unpaid break, valid relief and explicit grace boundary 
  const bounded=accountCoverage({...window,shifts:[{...shift,clock_out_time:null,scheduled_end:'2026-11-05T00:00Z',breaks:[]}],requirements:[requirement]});assert.equal(bounded.unknown_minutes,300);assert.ok(bounded.intervals.some(i=>i.end==='2026-11-05T01:00:00.000Z'&&i.status==='COVERED'));
 });
 test('H-1/P2: actual clock and breaks cannot be overwritten; independent supervisor correction preserves original',async()=>{
- const shift=randomUUID(),originalTime=new Date(Date.now()-7200000).toISOString(),correctedTime=new Date(Date.now()-10800000).toISOString();
+ const shift=randomUUID(),originalTime=new Date(Date.now()-60000).toISOString(),correctedTime=new Date(Date.now()-10800000).toISOString();
  await db.query("INSERT INTO vv.staff_shifts(facility_id,id,staff_user_id,scheduled_start,scheduled_end,duty_role_title,station_location)VALUES($1,$2,$3,now()-interval '4 hours',now()+interval '4 hours','DUTY','A')",[ids.f1,shift,duty.sid]);
  await assert.rejects(asUser(db,duty.uid,tx=>tx.query('UPDATE vv.staff_shifts SET clock_in_time=$1 WHERE id=$2',[correctedTime,shift])),/permission denied/);
  await assert.rejects(db.query('UPDATE vv.staff_shifts SET clock_in_time=$1 WHERE id=$2',[correctedTime,shift]),/frozen/);

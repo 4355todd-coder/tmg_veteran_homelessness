@@ -1,0 +1,15 @@
+PASS R3 schedule edit allowed before anyone clocks in :: ok
+PASS R1 self CLOCK_IN backdated 3 hours is rejected :: 42501 Late clock entry: request a supervisor correction
+PASS R1 self CLOCK_IN at current time is accepted :: ok
+PASS R2 second CLOCK_IN is rejected :: 42501 Clock event CLOCK_IN not allowed after CLOCK_IN
+PASS R2 BREAK_END before BREAK_START is rejected :: 42501 Clock event BREAK_END not allowed after CLOCK_IN
+PASS R2 BREAK_START (unpaid) accepted :: ok
+PASS R2 CLOCK_OUT during open break is rejected :: 42501 Clock event CLOCK_OUT not allowed after BREAK_START
+PASS R2 BREAK_END accepted :: ok
+PASS R3 schedule edit after clock-in is rejected :: 42501 Schedule of a worked shift is frozen
+PASS R3 non-schedule field still editable after clock-in :: ok
+PASS Supervisor correction to a past time still allowed :: ok
+PASS R2 CLOCK_OUT accepted after break closed :: ok
+PASS R2 any event after CLOCK_OUT is rejected :: 42501 Clock event BREAK_START not allowed after CLOCK_OUT
+
+13/13 checks pass

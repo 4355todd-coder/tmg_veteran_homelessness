@@ -27,6 +27,11 @@ export function accountCoverage({facilityId, role, start, end, shifts=[], requir
     const [scheduledStart,scheduledEnd]=range(s.scheduled_start,s.scheduled_end);
     if(scheduledEnd-scheduledStart>24*60*60000)throw Error('Scheduled shift exceeds 24 hours');
     const a=instant(s.clock_in_time),expiry=scheduledEnd+openShiftGraceMinutes*60000;
+    // A relabeled schedule cannot turn an old unresolved clock into new attendance.
+    if(s.clock_out_time==null&&a<scheduledStart-openShiftGraceMinutes*60000){
+      if(a<to)stale.push(clip([Math.max(a,from),to]));
+      continue;
+    }
     const b=s.clock_out_time==null?Math.min(to,expiry):instant(s.clock_out_time);
     if(s.clock_out_time==null&&a>=to)continue;
     if(s.clock_out_time==null&&expiry<to)stale.push(clip([Math.max(a,expiry),to]));

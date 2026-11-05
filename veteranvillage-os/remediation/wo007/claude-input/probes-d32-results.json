@@ -1,0 +1,160 @@
+{
+  "commit": "d32184867024cf2819ae545d6e8f2396fcce603f",
+  "owner": {
+    "current_user": "mig_owner",
+    "rolsuper": false,
+    "rolbypassrls": false
+  },
+  "results": [
+    {
+      "id": "P14",
+      "title": "Staff read with non-superuser, no-bypass owner",
+      "outcome": "FIXED",
+      "detail": "rows=1, own facility only"
+    },
+    {
+      "id": "P14b",
+      "title": "Facility-2 admin reads facility-1 residents",
+      "outcome": "HOLDS",
+      "detail": "rows=0"
+    },
+    {
+      "id": "P1",
+      "title": "Case manager sets extension/tier directly",
+      "outcome": "FIXED",
+      "detail": "42501 permission denied for table veterans"
+    },
+    {
+      "id": "P1b",
+      "title": "Table owner sets stay_tier directly",
+      "outcome": "FIXED",
+      "detail": "42501 Protected housing fields require a named human decision"
+    },
+    {
+      "id": "P2",
+      "title": "Duty officer overwrites own clock_in_time",
+      "outcome": "FIXED",
+      "detail": "42501 permission denied for table staff_shifts"
+    },
+    {
+      "id": "R1",
+      "title": "Employee self-records CLOCK_IN backdated 3 hours (no supervisor)",
+      "outcome": "NEW DEFECT",
+      "detail": "accepted: effective_at=2026-11-04T23:40:27.403Z, recorded_at=2026-11-05T02:40:27.406Z"
+    },
+    {
+      "id": "R2",
+      "title": "Employee inserts a second CLOCK_IN on the same shift",
+      "outcome": "NEW DEFECT",
+      "detail": "accepted by database; projectClockEvents() throws \"Duplicate clock-in\" for this shift"
+    },
+    {
+      "id": "P12",
+      "title": "Stale 3-day-old open clock-in, schedule unchanged",
+      "outcome": "FIXED",
+      "detail": "status=UNKNOWN, unknown_minutes=480, gap_minutes=0"
+    },
+    {
+      "id": "R3",
+      "title": "Duty officer moves the stale shift's schedule onto tonight",
+      "outcome": "NEW DEFECT",
+      "detail": "DB update accepted (rowCount 1, no audit record); engine then reports COVERED, gap_minutes=0"
+    },
+    {
+      "id": "P3",
+      "title": "SOS RESOLVED with no acknowledgment",
+      "outcome": "FIXED",
+      "detail": "42501 Alert status requires a human acknowledgment"
+    },
+    {
+      "id": "P3b",
+      "title": "Acknowledge then resolve with named resolver and notes",
+      "outcome": "HOLDS",
+      "detail": "accepted (legitimate path works)"
+    },
+    {
+      "id": "P3c",
+      "title": "Reopen a resolved alert",
+      "outcome": "HOLDS",
+      "detail": "42501 Closed alert metadata is immutable"
+    },
+    {
+      "id": "P6",
+      "title": "Writer appends name/phone in payload",
+      "outcome": "FIXED",
+      "detail": "22023 Ledger payload privacy policy rejected"
+    },
+    {
+      "id": "R4",
+      "title": "Writer hex-encodes \"Synthetic Person 555-0100\" into a field_hmacs slot",
+      "outcome": "RESIDUAL (Low)",
+      "detail": "accepted: the schema cannot tell a real HMAC from hex-encoded text"
+    },
+    {
+      "id": "P7",
+      "title": "Writer appends event dated 2001-01-01",
+      "outcome": "FIXED",
+      "detail": "P0001 Ledger timestamp outside 120 second window"
+    },
+    {
+      "id": "P8",
+      "title": "Writer session asserts facility-2 staff identity with no token",
+      "outcome": "STILL OPEN",
+      "detail": "accepted (backend-asserted identity, documented trust boundary)"
+    },
+    {
+      "id": "P9",
+      "title": "Owner rewrites actor_role/event_category of seq 2; verify full export",
+      "outcome": "FIXED",
+      "detail": "Ledger column/envelope mismatch: actor_role"
+    },
+    {
+      "id": "R5",
+      "title": "Same tampered export verified with --legacy-baseline flag",
+      "outcome": "RESIDUAL (Low)",
+      "detail": "valid=true, column_binding_verified=false: legacy mode cannot see column tampering"
+    },
+    {
+      "id": "P10",
+      "title": "Owner TRUNCATE vv.verifiable_audit_ledger",
+      "outcome": "FIXED",
+      "detail": "42501 Immutable record: append a correction"
+    },
+    {
+      "id": "P10",
+      "title": "Owner TRUNCATE vv.emergency_acknowledgments",
+      "outcome": "FIXED",
+      "detail": "42501 Immutable record: append a correction"
+    },
+    {
+      "id": "P10",
+      "title": "Owner TRUNCATE vv.staff_clock_events",
+      "outcome": "FIXED",
+      "detail": "42501 Immutable record: append a correction"
+    },
+    {
+      "id": "P10",
+      "title": "Owner TRUNCATE vv.housing_decisions",
+      "outcome": "FIXED",
+      "detail": "42501 Immutable record: append a correction"
+    },
+    {
+      "id": "P4",
+      "title": "Replay same meal submission twice",
+      "outcome": "STILL OPEN",
+      "detail": "rows=2"
+    },
+    {
+      "id": "P5",
+      "title": "Geofence presence with no consent",
+      "outcome": "STILL OPEN",
+      "detail": "accepted"
+    },
+    {
+      "id": "P11",
+      "title": "Resident files a complaint",
+      "outcome": "STILL OPEN",
+      "detail": "42501 permission denied for table feedback_tickets"
+    }
+  ]
+}

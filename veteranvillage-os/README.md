@@ -1,5 +1,7 @@
 # VeteranVillage-OS V1.2.0 — isolated Phase 1
 
+**Current work order 007:** use [the round-two review package](remediation/wo007/README.md), `npm.cmd run test:wo007`, `npm.cmd run test:wo007:native`, and `node scripts/wo007-manifest.mjs --check`. Earlier evidence and migration files 001–004 are frozen. The `evidence` npm alias now targets only WO007. Historical reproduction commands below must not overwrite prior reports.
+
 **Work order 005 update:** security remediation and current reproduction instructions are in [the WO005 review package](remediation/wo005/README.md) and [new CIC report](remediation/wo005/CIC-VERIFICATION.md). Use `npm.cmd run test:wo005`, `npm.cmd run test:wo005:native`, and `node scripts/wo005-manifest.mjs --check`. The historical `evidence/`, root `FILE-MANIFEST.json` and root `SHA256SUMS.txt` are frozen baseline artifacts. Do not regenerate them using the legacy scripts. The instructions below describe the original 31464de baseline; migration 004 and ADR-002 supersede their security assumptions. The `evidence` npm alias now writes only to the WO005 directory.
 
 Development artifacts for CIC review. Todd M. Swain retains final approval; DICK provides independent CIC oversight. No production deployment, paid resource, merge, or destructive database migration is included.

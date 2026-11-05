@@ -1,0 +1,8 @@
+{
+  "initial_wasm_memory_mb": 64,
+  "result": "STALLED_INITIALIZATION_STOPPED",
+  "passed": false,
+  "reverted": true,
+  "stopped_process_id": 24104,
+  "cleanup": "Only the verified new embedded test directory was removed by its enclosing finally block."
+}
