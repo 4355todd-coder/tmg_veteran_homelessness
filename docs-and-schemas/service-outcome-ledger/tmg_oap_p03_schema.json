@@ -1,0 +1,474 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tmg-vet.space/schemas/tmg-oap-p03-v1.0.json",
+  "title": "TMG-OAP v1.0 Contract for TMG-P03 (Veteran Network / Service Outcome Ledger)",
+  "description": "Zero-PII Open Accountability Protocol (TMG-OAP v1.0) schema mapping ADMIN_METRICS_SCHEMA.json (TMG-P03) to CallChain PG16 FORCE-RLS IronGate SHA-256 ledger envelopes and VGC Veteran Passport v0.2 zero-PII pointers, with an optional 12-stage Funding Trace Engine (USASpending / IRS Form 990 to Ground-Level Veteran Outcome).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "dataset_id",
+    "schema_version",
+    "platform_id",
+    "source_reference",
+    "source_record_id",
+    "jurisdiction",
+    "entity_id",
+    "record_type",
+    "event_timestamp_utc",
+    "collection_timestamp_utc",
+    "verification_status",
+    "evidence_hash",
+    "privacy_classification",
+    "publication_status",
+    "related_record_ids"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Globally unique UUIDv4/UUIDv7 identifier for this TMG-OAP record."
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$",
+      "examples": [
+        "tmg-p03-veteran-service-outcome-ledger",
+        "tmg-p03-funding-trace-v1"
+      ],
+      "description": "Canonical dataset identifier within the TMG Open Accountability Protocol registry."
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "TMG-OAP-1.0",
+      "description": "Fixed TMG-OAP specification version."
+    },
+    "platform_id": {
+      "type": "string",
+      "const": "TMG-P03",
+      "description": "TMG platform identifier for Veteran Network (tmg-vet.space)."
+    },
+    "source_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Canonical URI, agency code, or document reference identifying the provenance of this record (maps from ADMIN_METRICS_SCHEMA.json daily_fields.sources[] or CallChain irongate_ledger.source)."
+    },
+    "source_record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "Upstream identifier in the originating system (e.g., ledger entry ID, CallChain thread_id, IronGate ledger row ID, USASpending FAIN, or IRS Form 990 object ID)."
+    },
+    "jurisdiction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["country", "level"],
+      "properties": {
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "default": "US"
+        },
+        "level": {
+          "type": "string",
+          "enum": ["federal", "state", "county", "municipality", "pha", "coc", "multi_jurisdiction"]
+        },
+        "state_code": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Z]{2}$"
+        },
+        "county_or_locality": {
+          "type": ["string", "null"],
+          "maxLength": 128
+        },
+        "authority_code": {
+          "type": ["string", "null"],
+          "maxLength": 64,
+          "description": "Optional PHA code, CoC code (e.g., FL-514), or VA VISN code."
+        }
+      }
+    },
+    "entity_id": {
+      "type": "string",
+      "pattern": "^((?:vgc://veteran_passport_v0_2/)?sha256:[a-fA-F0-9]{64}|ptr:[a-f0-9]{64}|org:[a-z0-9._-]{2,96}|ein:[0-9]{2}-[0-9]{7})$",
+      "description": "Zero-PII opaque entity identifier. Must be a VGC Veteran Passport v0.2 SHA-256 pointer (compatible with vgc_adapter.py), a CallChain IronGate tenant-salted HMAC caller_ptr (ptr:<64-hex>), an opaque org slug (org:<id>), or a public nonprofit EIN (ein:XX-XXXXXXX). Never raw names, SSNs, phone numbers, or emails."
+    },
+    "record_type": {
+      "type": "string",
+      "enum": [
+        "daily_outcome_snapshot",
+        "weekly_metrics_rollup",
+        "service_contact_event",
+        "assistance_request_event",
+        "housing_milestone_event",
+        "funding_trace_event",
+        "callchain_bridge_attestation"
+      ],
+      "description": "Semantic category of the TMG-OAP P03 record."
+    },
+    "event_timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$",
+      "description": "UTC ISO-8601 timestamp when the underlying service, call, or funding event occurred (maps from ADMIN_METRICS_SCHEMA.json daily_fields.date or irongate_ledger.created_at)."
+    },
+    "collection_timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$",
+      "description": "UTC ISO-8601 timestamp when TMG-P03 collected or sealed this record."
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": ["A", "B", "C", "D", "U"],
+      "description": "Evidence class mapped directly from ADMIN_METRICS_SCHEMA.json: A = agency_or_document_verified, B = veteran_first_person_statement, C = third_party_report, D = inference_or_analysis, U = unknown_not_verified."
+    },
+    "verification_status_label": {
+      "type": "string",
+      "enum": [
+        "agency_or_document_verified",
+        "veteran_first_person_statement",
+        "third_party_report",
+        "inference_or_analysis",
+        "unknown_not_verified"
+      ],
+      "description": "Optional human-readable label corresponding to verification_status (A/B/C/D/U)."
+    },
+    "evidence_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Deterministic lowercase SHA-256 hex digest of the canonical evidence envelope (aligns with CallChain irongate_ledger.record_hash and vgc_adapter.py pointer_sha256)."
+    },
+    "privacy_classification": {
+      "type": "string",
+      "enum": [
+        "PUBLIC_AGGREGATE",
+        "ZERO_PII_POINTER_ONLY",
+        "INTERNAL_OPERATIONAL",
+        "RESTRICTED_VETERAN_VAULT"
+      ],
+      "description": "Data handling tier. Records persisted to CallChain irongate_ledger or published via TMG-OAP must use ZERO_PII_POINTER_ONLY or PUBLIC_AGGREGATE (never raw PII)."
+    },
+    "publication_status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "INTERNAL_VERIFIED",
+        "PUBLISHED_AGGREGATE",
+        "SUPERSEDED",
+        "WITHDRAWN"
+      ],
+      "description": "Lifecycle publication state of this accountability record."
+    },
+    "related_record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "uniqueItems": true,
+      "description": "Linked record UUIDs, CallChain thread_ids, IronGate record_hashes, or VGC canonical URIs."
+    },
+    "vgc_passport_pointer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional zero-PII pointer contract compatible with CALLCHAIN_STANDALONE backend/app/adapters/vgc_adapter.py (veteran_passport_v0_2).",
+      "required": ["attached_context_ref", "pii_copied"],
+      "properties": {
+        "attached_context_ref": {
+          "type": "string",
+          "pattern": "^(?:vgc://veteran_passport_v0_2/)?sha256:[a-fA-F0-9]{64}$",
+          "description": "Matches vgc_adapter.VGC_POINTER_PATTERN exactly."
+        },
+        "canonical_uri": {
+          "type": "string",
+          "pattern": "^vgc://veteran_passport_v0_2/sha256:[a-f0-9]{64}$"
+        },
+        "pointer_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "schema": {
+          "type": "string",
+          "const": "veteran_passport_v0_2"
+        },
+        "attestation_status": {
+          "type": "string",
+          "enum": [
+            "POINTER_VERIFIED_LOCAL_STUB",
+            "POINTER_VERIFIED_REMOTE",
+            "UNRESOLVED"
+          ]
+        },
+        "pii_copied": {
+          "type": "boolean",
+          "const": false,
+          "description": "Hard invariant: raw veteran PII is never copied into CallChain or TMG-OAP records."
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "irongate_chain_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional linkage to the tenant-partitioned CallChain PG16 FORCE-RLS irongate_ledger SHA-256 chain (app/irongate.py).",
+      "required": ["tenant_id", "prev_hash", "record_hash", "source", "event_type", "created_at"],
+      "properties": {
+        "ledger_id": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "tenant_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "prev_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Previous record_hash in the tenant partition, or 64 zeros for TENANT_GENESIS."
+        },
+        "record_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 of canonical JSON envelope {caller_ptr, created_at, event_type, payload_json, prev_hash, source, tenant_id, thread_id}."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "thread_id": {
+          "type": ["string", "null"],
+          "format": "uuid"
+        },
+        "event_type": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "caller_ptr": {
+          "type": ["string", "null"],
+          "pattern": "^ptr:[a-f0-9]{64}$",
+          "description": "Tenant-salted HMAC-SHA256 caller pointer from compute_caller_ptr(); never raw E.164 PII."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "service_outcome_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Structured zero-PII projection of ADMIN_METRICS_SCHEMA.json (TMG_VETERAN_SERVICE_OUTCOME_LEDGER_V1) daily_fields and weekly_metrics.",
+      "properties": {
+        "daily_fields": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "date": { "type": "string", "format": "date" },
+            "sleep_location_type": {
+              "type": "string",
+              "enum": [
+                "motel",
+                "shelter",
+                "vehicle",
+                "outside",
+                "family_friend",
+                "permanent_housing",
+                "other",
+                "unknown"
+              ]
+            },
+            "housing_program_name": { "type": "string", "maxLength": 128 },
+            "case_owner_role": { "type": "string", "maxLength": 128 },
+            "housing_status_change": { "type": "string", "maxLength": 256 },
+            "motel_status": { "type": "string", "maxLength": 128 },
+            "transportation_status": { "type": "string", "maxLength": 128 },
+            "storage_property_status": { "type": "string", "maxLength": 128 },
+            "provider_contact_count": { "type": "integer", "minimum": 0 },
+            "veteran_outbound_contact_count": { "type": "integer", "minimum": 0 },
+            "requests_submitted_count": { "type": "integer", "minimum": 0 },
+            "documents_submitted_count": { "type": "integer", "minimum": 0 },
+            "repeat_document_requests_count": { "type": "integer", "minimum": 0 },
+            "assistance_promised_usd": { "type": ["number", "null"], "minimum": 0 },
+            "assistance_approved_usd": { "type": ["number", "null"], "minimum": 0 },
+            "assistance_denied_count": { "type": "integer", "minimum": 0 },
+            "assistance_delivered_usd": { "type": ["number", "null"], "minimum": 0 },
+            "active_deadlines_count": { "type": "integer", "minimum": 0 },
+            "friction_failure_codes": {
+              "type": "array",
+              "items": { "type": "string", "maxLength": 64 }
+            }
+          }
+        },
+        "weekly_metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "days_since_first_referral": { "type": ["integer", "null"], "minimum": 0 },
+            "days_literally_homeless": { "type": ["integer", "null"], "minimum": 0 },
+            "temporary_lodging_nights": { "type": ["integer", "null"], "minimum": 0 },
+            "permanent_housing_achieved": { "type": "boolean" },
+            "provider_contact_count": { "type": "integer", "minimum": 0 },
+            "veteran_outbound_contact_count": { "type": "integer", "minimum": 0 },
+            "requests_submitted_count": { "type": "integer", "minimum": 0 },
+            "approvals_count": { "type": "integer", "minimum": 0 },
+            "denials_count": { "type": "integer", "minimum": 0 },
+            "pending_request_count": { "type": "integer", "minimum": 0 },
+            "repeat_document_request_count": { "type": "integer", "minimum": 0 },
+            "unclear_program_status_count": { "type": "integer", "minimum": 0 },
+            "assistance_promised_usd": { "type": ["number", "null"], "minimum": 0 },
+            "assistance_delivered_usd": { "type": ["number", "null"], "minimum": 0 },
+            "transportation_intervention_count": { "type": "integer", "minimum": 0 },
+            "storage_property_intervention_count": { "type": "integer", "minimum": 0 },
+            "deadlines_met_count": { "type": "integer", "minimum": 0 },
+            "deadlines_missed_count": { "type": "integer", "minimum": 0 },
+            "administrative_or_congressional_escalation_count": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "funding_trace_engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional 12-stage Funding Trace Engine block tracing public/nonprofit veteran housing funds from USASpending / IRS Form 990 to Ground-Level Veteran Outcome.",
+      "required": ["trace_id", "currency", "stages"],
+      "properties": {
+        "trace_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique identifier for this 12-stage funding trace."
+        },
+        "program_code": {
+          "type": "string",
+          "enum": ["SSVF", "HUD-VASH", "GPD", "HCHV", "CERS", "COC", "STATE_LOCAL", "CHARITY_PRIVATE", "OTHER"]
+        },
+        "usaspending_award_id": {
+          "type": ["string", "null"],
+          "maxLength": 128,
+          "description": "Federal Award Identification Number (FAIN) or USASpending generated_unique_award_id."
+        },
+        "recipient_ein": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{2}-[0-9]{7}$",
+          "description": "IRS Form 990 Employer Identification Number for grantee nonprofit."
+        },
+        "form_990_tax_year": {
+          "type": ["integer", "null"],
+          "minimum": 2000,
+          "maximum": 2100
+        },
+        "currency": {
+          "type": "string",
+          "const": "USD"
+        },
+        "promised_vs_delivered_gap_usd": {
+          "type": ["number", "null"],
+          "description": "Computed difference between Stage 9 (assistance_promised) and Stage 11 (assistance_delivered)."
+        },
+        "temporary_vs_permanent_distinction_verified": {
+          "type": "boolean",
+          "description": "Enforces ADMIN_METRICS_SCHEMA rule: temporary lodging is never counted as completed permanent housing."
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "description": "Ordered subset or complete 12-stage trace from federal appropriation / Form 990 to ground-level veteran outcome.",
+          "items": {
+            "$ref": "#/$defs/fundingTraceStage"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fundingTraceStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage_number",
+        "stage_code",
+        "status",
+        "verification_status"
+      ],
+      "properties": {
+        "stage_number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "stage_code": {
+          "type": "string",
+          "enum": [
+            "01_federal_appropriation",
+            "02_usaspending_award",
+            "03_agency_program_allocation",
+            "04_state_or_coc_passthrough",
+            "05_grantee_form990_intake",
+            "06_subaward_local_provider",
+            "07_admin_vs_direct_split",
+            "08_case_intake_referral",
+            "09_assistance_promised",
+            "10_assistance_approved",
+            "11_assistance_delivered",
+            "12_ground_level_veteran_outcome"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["NOT_STARTED", "IN_PROGRESS", "VERIFIED", "STALLED", "DENIED", "UNKNOWN"]
+        },
+        "amount_usd": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "admin_overhead_pct": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "timestamp_utc": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "verification_status": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "U"]
+        },
+        "source_reference": {
+          "type": ["string", "null"],
+          "maxLength": 512
+        },
+        "evidence_hash": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "outcome_classification": {
+          "type": ["string", "null"],
+          "enum": [
+            null,
+            "TEMPORARY_INTERVENTION",
+            "PERMANENT_HOUSING_PLACED",
+            "STABILIZATION_SUPPORT",
+            "UNRESOLVED"
+          ]
+        }
+      }
+    }
+  },
+  "x-tmg-mapping-rules": [
+    "do_not_invent_missing_values",
+    "temporary_lodging_is_intervention_not_permanent_housing_completion",
+    "promised_money_is_not_delivered_money",
+    "veteran_first_person_statements_remain_labeled_class_B",
+    "unknowns_remain_class_U_until_resolved",
+    "zero_raw_pii_in_oap_callchain_and_irongate_records"
+  ]
+}
