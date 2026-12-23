@@ -1,0 +1,17 @@
+{
+  "name": "veteran-housing-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "test": "node --experimental-vm-modules ../../work/test-portal.mjs"
+  },
+  "dependencies": {
+    "@clerk/backend": "^3.0.0",
+    "lucide-static": "^1.57.0"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.12"
+  }
+}
